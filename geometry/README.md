@@ -1,6 +1,6 @@
 # @pymath/geometry
 
-Computational geometry: primitives, polygons, topology, shapes, geodesics, SDFs and meshes.
+Computational geometry: primitives, polygons, topology, shapes, geodesics, SDFs, meshes, and native JavaScript GeoPackage / Shapefile I/O.
 
 Part of the pymath family. It is an independent JavaScript implementation: names follow the Python library where that helps, but it is a subset and not a drop-in replacement.
 
@@ -33,8 +33,28 @@ assert.ok(square);
 
 ## Dependencies
 
-- Uses: no other packages.
+- Uses: `sql.js` for SQLite-backed GeoPackage files; Shapefile codecs are implemented in JavaScript.
 - Used by: `pymath`.
+
+## Vector file I/O (GeoPackage and Shapefile)
+
+The `@pymath/geometry/vector-io` entry point reads and writes GeoJSON FeatureCollections using JavaScript in Node.js and modern browsers. It has no Python, Fiona, GDAL, or subprocess dependency. GeoPackage SQLite access uses the `sql.js` SQLite/WASM package; this is a regular npm dependency and runs in browsers and Node.
+
+```js
+import { readVector, writeVector, listVectorLayers } from '@pymath/geometry/vector-io';
+const featureCollection = { type: 'FeatureCollection', features: [] };
+
+// Node.js: filesystem paths. Shapefile output creates .shp, .shx, .dbf, .prj and .cpg.
+// await writeVector('./cities.gpkg', featureCollection, { layer: 'cities', crs: 'EPSG:4326' });
+// const cities = await readVector('./cities.gpkg', { layer: 'cities' });
+// console.log(await listVectorLayers('./cities.gpkg'));
+// await writeVector('./cities.shp', featureCollection, { crs: 'EPSG:4326' });
+// const shapeData = await readVector('./cities.shp');
+```
+
+In browsers, pass GeoPackage bytes (`Uint8Array`, `ArrayBuffer`, or `Blob`) and set `format: 'gpkg'` when the source is not a path. Shapefiles are multi-file datasets: pass `{ shp, dbf, prj }` byte parts to read, and `writeVector({ format: 'shp' }, collection)` returns the component byte arrays. The caller can save those parts or package them into a ZIP.
+
+Shapefile output supports Point, MultiPoint, LineString, MultiLineString and Polygon (XY coordinates); DBF attribute names are limited to 10 characters by the format. GeoPackage supports the GeoJSON geometry types in 2D and stores CRS identifiers. Coordinate reprojection is not performed: coordinates must already be in the requested CRS. GeoPackage browser and Node reads/writes are asynchronous because SQLite initialization is asynchronous.
 
 ## Geodesy
 

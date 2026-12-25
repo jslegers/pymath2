@@ -128,5 +128,10 @@
   "toUTM",
   "toWebMercator",
   "utmZone"
+ ],
+ "@pymath/geometry/vector-io": [
+  "listVectorLayers",
+  "readVector",
+  "writeVector"
  ]
 }

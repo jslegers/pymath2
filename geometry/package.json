@@ -2,7 +2,7 @@
   "name": "@pymath/geometry",
   "version": "2.0.0",
   "type": "module",
-  "description": "Computational geometry: primitives, polygons, topology, shapes, geodesics, SDFs and meshes.",
+  "description": "Native JavaScript GeoPackage and ESRI Shapefile vector I/O for browsers and Node.js.",
   "license": "MIT",
   "exports": {
     ".": "./src/index.js",
@@ -16,7 +16,8 @@
     "./topology": "./src/topology.js",
     "./ellipsoids": "./src/ellipsoids.js",
     "./navigation": "./src/navigation.js",
-    "./projections": "./src/projections.js"
+    "./projections": "./src/projections.js",
+    "./vector-io": "./src/vector-io.js"
   },
   "files": [
     "src",
@@ -31,5 +32,8 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "dependencies": {
+    "sql.js": "^1.13.0"
   }
 }

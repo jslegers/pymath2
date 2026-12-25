@@ -52,3 +52,21 @@ test('docs/API.md is up to date', async () => {
     'docs/API.md is out of date with the current exports.\nRun `npm run docs` (or `npm run api:update`) to regenerate it.',
   );
 });
+
+test('legacy component subpaths use explicit exports', () => {
+  // These umbrella compatibility entry points intentionally expose a frozen
+  // allowlist. `export *` would make unrelated component releases expand the
+  // umbrella API without an explicit compatibility review.
+  for (const file of ['vision.js', 'pyplot.js']) {
+    const source = fs.readFileSync(
+      new URL(`../../src/subpaths/${file}`, import.meta.url),
+      'utf8',
+    );
+    assert.doesNotMatch(
+      source,
+      /^\s*export\s+\*\s+from\s/m,
+      `${file} must keep an explicit compatibility export list`,
+    );
+  }
+});
+

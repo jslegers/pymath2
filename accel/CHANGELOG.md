@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- TensorFlow-compatible subset (`tf.tensor`, `matMul`, `relu`, `tidy`, …) via `@pymath/accel/tensorflow`.
+
+
 - PyTorch-style `Tensor` API (`torch`, `tensor`, `zeros`, `randn`, `matmul`, device placement).
 - JAX namespace gains `jit` / `registerXLABackend` alongside existing `grad`, `vmap`, `device_put`.
 

@@ -9,9 +9,14 @@
     "./generate": "./src/generate.js",
     "./noise": "./src/noise.js",
     "./encode": "./src/encode.js",
-    "./canvas": "./src/canvas.js"
+    "./canvas": "./src/canvas.js",
+    "./pyplot": "./src/pyplot.js",
+    "./plt": "./src/pyplot.js"
   },
-  "files": ["src", "docs"],
+  "files": [
+    "src",
+    "docs"
+  ],
   "scripts": {
     "test": "node --test tests/unit/*.test.js tests/contract/*.test.js",
     "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.js\" tests/unit/*.test.js tests/contract/*.test.js",

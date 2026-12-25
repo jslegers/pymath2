@@ -23,7 +23,7 @@ assert.ok(png.byteLength > 100);
 
 ## Import paths
 
-`@pymath/vision`, `@pymath/vision/generate`, `@pymath/vision/noise`, `@pymath/vision/encode`, `@pymath/vision/canvas`
+`@pymath/vision`, `@pymath/vision/generate`, `@pymath/vision/noise`, `@pymath/vision/encode`, `@pymath/vision/canvas`, `@pymath/vision/pyplot`
 
 ## Notes
 
@@ -35,3 +35,14 @@ assert.ok(png.byteLength > 100);
 
 - [API reference](docs/API.md)
 - [Testing](docs/TESTING.md)
+
+## Matplotlib-style plotting
+
+```js
+import { plt } from '@pymath/vision/pyplot';
+
+plt.figure({ width: 400, height: 300 });
+plt.plot([0, 1, 2], [0, 1, 0], { label: 'v' });
+plt.title('demo');
+const { png } = plt.show(); // PNG ArrayBuffer — works in Node and browsers
+```

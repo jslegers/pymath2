@@ -48,7 +48,11 @@
     "./geometry": "./src/subpaths/geometry.js",
     "./util": "./src/subpaths/util.js",
     "./torch": "./src/subpaths/torch.js",
-    "./vision": "./src/subpaths/vision.js"
+    "./vision": "./src/subpaths/vision.js",
+    "./tensorflow": "./src/subpaths/tensorflow.js",
+    "./tf": "./src/subpaths/tensorflow.js",
+    "./pyplot": "./src/subpaths/pyplot.js",
+    "./plt": "./src/subpaths/pyplot.js"
   },
   "files": [
     "src",

@@ -13,7 +13,9 @@
     "./jit": "./src/jit.js",
     "./device-array": "./src/device-array.js",
     "./torch": "./src/torch.js",
-    "./jax": "./src/device-array.js"
+    "./jax": "./src/device-array.js",
+    "./tensorflow": "./src/tensorflow.js",
+    "./tf": "./src/tensorflow.js"
   },
   "files": [
     "src",

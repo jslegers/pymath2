@@ -27,7 +27,7 @@ assert.equal(await acceleratedSum(Float64Array.of(1, 2, 3), { backend: 'cpu' }),
 
 ## Import paths
 
-`@pymath/accel`, `@pymath/accel/webgpu`, `@pymath/accel/wasm`, `@pymath/accel/accel`, `@pymath/accel/cuda`, `@pymath/accel/jit`, `@pymath/accel/device-array`, `@pymath/accel/torch`, `@pymath/accel/jax`
+`@pymath/accel`, `@pymath/accel/webgpu`, `@pymath/accel/wasm`, `@pymath/accel/accel`, `@pymath/accel/cuda`, `@pymath/accel/jit`, `@pymath/accel/device-array`, `@pymath/accel/torch`, `@pymath/accel/jax`, `@pymath/accel/tensorflow`
 
 ## Dependencies
 

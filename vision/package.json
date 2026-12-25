@@ -1,8 +1,8 @@
 {
   "name": "@pymath/vision",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "type": "module",
-  "description": "Image generation and pixel buffers for frontend (Canvas) and backend (raw RGBA / PNG). Pure JavaScript.",
+  "description": "Image generation, Matplotlib-style pyplot, and pixel buffers for frontend (Canvas) and backend (raw RGBA / PNG). Pure JavaScript.",
   "license": "MIT",
   "exports": {
     ".": "./src/index.js",
@@ -11,11 +11,13 @@
     "./encode": "./src/encode.js",
     "./canvas": "./src/canvas.js",
     "./pyplot": "./src/pyplot.js",
-    "./plt": "./src/pyplot.js"
+    "./plt": "./src/pyplot.js",
+    "./io": "./src/io.js"
   },
   "files": [
     "src",
-    "docs"
+    "docs",
+    "examples"
   ],
   "scripts": {
     "test": "node --test tests/unit/*.test.js tests/contract/*.test.js",

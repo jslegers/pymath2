@@ -1,0 +1,89 @@
+{
+  "name": "pymath",
+  "version": "2.0.0",
+  "type": "module",
+  "description": "The umbrella package: one install that re-exports every @pymath library under the familiar pymath import paths.",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "node": "./src/node.js",
+      "browser": "./src/index.js",
+      "default": "./src/index.js"
+    },
+    "./node": "./src/node.js",
+    "./numpy": "./src/subpaths/numpy.js",
+    "./worker": "./src/subpaths/worker.js",
+    "./worker/node": "./src/subpaths/worker-node.js",
+    "./pandas": "./src/subpaths/pandas.js",
+    "./dataframe": "./src/subpaths/dataframe.js",
+    "./serialization": "./src/subpaths/serialization.js",
+    "./performance": "./src/subpaths/performance.js",
+    "./webgpu": "./src/subpaths/webgpu.js",
+    "./accel": "./src/subpaths/accel.js",
+    "./wasm": "./src/subpaths/wasm.js",
+    "./numeric-tricks": "./src/subpaths/numeric-tricks.js",
+    "./jax": "./src/subpaths/jax.js",
+    "./cupy": "./src/subpaths/cupy.js",
+    "./xarray": "./src/subpaths/xarray.js",
+    "./zarr": "./src/subpaths/zarr.js",
+    "./dask": "./src/subpaths/dask.js",
+    "./sympy": "./src/subpaths/sympy.js",
+    "./jit": "./src/subpaths/jit.js",
+    "./cuda": "./src/subpaths/cuda.js",
+    "./zarr-codecs": "./src/subpaths/zarr-codecs.js",
+    "./dask-distributed": "./src/subpaths/dask-distributed.js",
+    "./out-of-core": "./src/subpaths/out-of-core.js",
+    "./advanced": "./src/subpaths/advanced.js",
+    "./arrow": "./src/subpaths/arrow.js",
+    "./storage": "./src/subpaths/storage.js",
+    "./compat": "./src/subpaths/compat.js",
+    "./table-ops": "./src/subpaths/table-ops.js",
+    "./io": "./src/subpaths/io.js",
+    "./node/io": "./src/subpaths/node-io.js",
+    "./distributed": "./src/subpaths/distributed.js",
+    "./parquet": "./src/subpaths/parquet.js",
+    "./raft": "./src/subpaths/raft.js",
+    "./polars": "./src/subpaths/polars.js",
+    "./scipy": "./src/subpaths/scipy.js",
+    "./geometry": "./src/subpaths/geometry.js"
+  },
+  "files": [
+    "src",
+    "docs"
+  ],
+  "scripts": {
+    "test": "node --test tests/integration/*.test.js tests/contract/*.test.js",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.js\" tests/integration/*.test.js tests/contract/*.test.js",
+    "check": "node scripts/check-syntax.mjs",
+    "docs": "node scripts/generate-api.mjs",
+    "api:update": "UPDATE_API_SNAPSHOT=1 node --test tests/contract/api.test.js && node scripts/generate-api.mjs",
+    "test:browser": "node scripts/generate-import-map.mjs && playwright test",
+    "bench": "node benchmarks/run.js",
+    "test:differential": "node scripts/differential-check.js"
+  },
+  "dependencies": {
+    "@pymath/accel": "^2.0.0",
+    "@pymath/dask": "^2.0.0",
+    "@pymath/distributed": "^2.0.0",
+    "@pymath/geometry": "^2.0.0",
+    "@pymath/interop": "^2.0.0",
+    "@pymath/io": "^2.0.0",
+    "@pymath/kernels": "^2.0.0",
+    "@pymath/math": "^2.0.0",
+    "@pymath/numpy": "^2.0.0",
+    "@pymath/pandas": "^2.0.0",
+    "@pymath/polars": "^2.0.0",
+    "@pymath/runtime": "^2.0.0",
+    "@pymath/scipy": "^2.0.0",
+    "@pymath/storage": "^2.0.0",
+    "@pymath/sympy": "^2.0.0",
+    "@pymath/xarray": "^2.0.0",
+    "@pymath/zarr": "^2.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

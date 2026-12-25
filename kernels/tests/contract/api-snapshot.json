@@ -1,0 +1,62 @@
+{
+ "@pymath/kernels": [
+  "LazyArray",
+  "acceleratedGemm",
+  "addF64",
+  "asContiguousF32",
+  "asContiguousF64",
+  "assertDims",
+  "assertMatmulBuffers",
+  "blockedGemm",
+  "chooseExecutionBackend",
+  "clearAccelerationBackends",
+  "distributedMap",
+  "dotF64",
+  "getAccelerationInfo",
+  "matmulCpu",
+  "memoryPool",
+  "mulF64",
+  "parallelMap",
+  "registerAccelerationBackend",
+  "registerWasmKernels",
+  "runKernel",
+  "saxpyF64",
+  "selectBackend",
+  "stableHypot",
+  "sumF64",
+  "toF32",
+  "toF64"
+ ],
+ "@pymath/kernels/performance": [
+  "LazyArray",
+  "acceleratedGemm",
+  "blockedGemm",
+  "clearAccelerationBackends",
+  "distributedMap",
+  "getAccelerationInfo",
+  "matmulCpu",
+  "memoryPool",
+  "parallelMap",
+  "registerAccelerationBackend",
+  "registerWasmKernels",
+  "runKernel"
+ ],
+ "@pymath/kernels/buffers": [
+  "addF64",
+  "asContiguousF32",
+  "asContiguousF64",
+  "assertDims",
+  "assertMatmulBuffers",
+  "dotF64",
+  "mulF64",
+  "saxpyF64",
+  "stableHypot",
+  "sumF64",
+  "toF32",
+  "toF64"
+ ],
+ "@pymath/kernels/adaptive": [
+  "chooseExecutionBackend",
+  "selectBackend"
+ ]
+}

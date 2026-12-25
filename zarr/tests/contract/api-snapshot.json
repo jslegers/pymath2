@@ -1,0 +1,40 @@
+{
+ "@pymath/zarr": [
+  "Base64Codec",
+  "DeltaFilter",
+  "JsonCodec",
+  "MemoryStore",
+  "RawCodec",
+  "ZarrArray",
+  "ZlibCodec",
+  "codecs",
+  "create",
+  "decodePipeline",
+  "encodePipeline",
+  "getCodec",
+  "open_array",
+  "registerCodec",
+  "zarr"
+ ],
+ "@pymath/zarr/zarr": [
+  "MemoryStore",
+  "ZarrArray",
+  "create",
+  "default",
+  "open_array",
+  "zarr"
+ ],
+ "@pymath/zarr/zarr-codecs": [
+  "Base64Codec",
+  "DeltaFilter",
+  "JsonCodec",
+  "RawCodec",
+  "ZlibCodec",
+  "codecs",
+  "decodePipeline",
+  "default",
+  "encodePipeline",
+  "getCodec",
+  "registerCodec"
+ ]
+}

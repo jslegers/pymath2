@@ -1,0 +1,25 @@
+{
+ "@pymath/polars": [
+  "Expr",
+  "LazyFrame",
+  "col",
+  "fromRecords",
+  "lazy",
+  "lit",
+  "polars",
+  "readCsv",
+  "when"
+ ],
+ "@pymath/polars/polars": [
+  "Expr",
+  "LazyFrame",
+  "col",
+  "default",
+  "fromRecords",
+  "lazy",
+  "lit",
+  "polars",
+  "readCsv",
+  "when"
+ ]
+}

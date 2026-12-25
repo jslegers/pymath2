@@ -1,0 +1,32 @@
+{
+  "name": "@pymath/geometry",
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Computational geometry: primitives, polygons, topology, shapes, geodesics, SDFs and meshes.",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.js",
+    "./buffer": "./src/buffer.js",
+    "./geodesic": "./src/geodesic.js",
+    "./mesh": "./src/mesh.js",
+    "./polygon": "./src/polygon.js",
+    "./primitives": "./src/primitives.js",
+    "./sdf": "./src/sdf.js",
+    "./shapes": "./src/shapes.js",
+    "./topology": "./src/topology.js"
+  },
+  "files": [
+    "src",
+    "docs"
+  ],
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js tests/contract/*.test.js",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.js\" --test-coverage-lines=92 --test-coverage-branches=67 --test-coverage-functions=69 tests/unit/*.test.js tests/contract/*.test.js",
+    "check": "node scripts/check-syntax.mjs",
+    "docs": "node scripts/generate-api.mjs",
+    "api:update": "UPDATE_API_SNAPSHOT=1 node --test tests/contract/api.test.js && node scripts/generate-api.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,42 @@
+{
+ "@pymath/interop": [
+  "Series",
+  "SharedStorage",
+  "apiParity",
+  "createSharedColumnView",
+  "dataFrameFromSharedColumns",
+  "dataFrameToSharedColumns",
+  "dataframeToNDArray",
+  "io",
+  "ndarrayToDataFrame",
+  "normalizeDtype",
+  "np",
+  "pd",
+  "promoteDtypes",
+  "pyMath",
+  "seriesToNDArray",
+  "sharedStorageToNDArray",
+  "summarizeSharedColumn"
+ ],
+ "@pymath/interop/compat": [
+  "SharedStorage",
+  "apiParity",
+  "createSharedColumnView",
+  "dataframeToNDArray",
+  "io",
+  "ndarrayToDataFrame",
+  "normalizeDtype",
+  "np",
+  "pd",
+  "promoteDtypes",
+  "pyMath",
+  "seriesToNDArray"
+ ],
+ "@pymath/interop/table-ops": [
+  "Series",
+  "dataFrameFromSharedColumns",
+  "dataFrameToSharedColumns",
+  "sharedStorageToNDArray",
+  "summarizeSharedColumn"
+ ]
+}

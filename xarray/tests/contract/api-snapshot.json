@@ -1,0 +1,13 @@
+{
+ "@pymath/xarray": [
+  "DataArray",
+  "DataArray_from",
+  "xarray"
+ ],
+ "@pymath/xarray/xarray": [
+  "DataArray",
+  "DataArray_from",
+  "default",
+  "xarray"
+ ]
+}

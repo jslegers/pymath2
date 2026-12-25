@@ -1,0 +1,14 @@
+{
+  "name": "pymath-workspace",
+  "private": true,
+  "workspaces": ["*"],
+  "scripts": {
+    "prepare": "node scripts/install-hooks.mjs",
+    "test": "node scripts/run-all.mjs test",
+    "check": "node scripts/run-all.mjs check",
+    "test:coverage": "node scripts/run-all.mjs test:coverage",
+    "test:browser": "npm run test:browser -w pymath --",
+    "export": "node scripts/export-component.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "@pymath/zarr",
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Zarr-inspired chunked array storage and codecs.",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.js",
+    "./zarr": "./src/zarr.js",
+    "./zarr-codecs": "./src/zarr-codecs.js"
+  },
+  "files": [
+    "src",
+    "docs"
+  ],
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js tests/contract/*.test.js",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.js\" --test-coverage-lines=68 --test-coverage-branches=62 --test-coverage-functions=68 tests/unit/*.test.js tests/contract/*.test.js",
+    "check": "node scripts/check-syntax.mjs",
+    "docs": "node scripts/generate-api.mjs",
+    "api:update": "UPDATE_API_SNAPSHOT=1 node --test tests/contract/api.test.js && node scripts/generate-api.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "name": "@pymath/accel",
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Optional acceleration: WebGPU, Rust/WebAssembly, CUDA adapter hooks, JIT tracing and device arrays.",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.js",
+    "./webgpu": "./src/webgpu.js",
+    "./wasm": "./src/wasm/backend.js",
+    "./accel": "./src/accel.js",
+    "./cuda": "./src/cuda.js",
+    "./jit": "./src/jit.js",
+    "./device-array": "./src/device-array.js"
+  },
+  "files": [
+    "src",
+    "docs",
+    "rust"
+  ],
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js tests/contract/*.test.js",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.js\" --test-coverage-lines=64 --test-coverage-branches=48 --test-coverage-functions=46 tests/unit/*.test.js tests/contract/*.test.js",
+    "check": "node scripts/check-syntax.mjs",
+    "docs": "node scripts/generate-api.mjs",
+    "api:update": "UPDATE_API_SNAPSHOT=1 node --test tests/contract/api.test.js && node scripts/generate-api.mjs",
+    "build:wasm": "wasm-pack build rust --target web --out-dir ../src/wasm/pkg --release",
+    "build:wasm:simd": "RUSTFLAGS=\"-C target-feature=+simd128\" wasm-pack build rust --target web --out-dir ../src/wasm/pkg --release"
+  },
+  "dependencies": {
+    "@pymath/kernels": "^2.0.0",
+    "@pymath/math": "^2.0.0",
+    "@pymath/numpy": "^2.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

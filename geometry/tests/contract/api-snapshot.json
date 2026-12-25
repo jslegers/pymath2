@@ -1,0 +1,76 @@
+{
+ "@pymath/geometry": [
+  "Arc2D",
+  "Bounds2D",
+  "Circle2D",
+  "ComplexPolygon2D",
+  "Ellipse2D",
+  "LineSegment",
+  "Matrix4",
+  "Mesh",
+  "Point2",
+  "Polygon",
+  "Polyline2D",
+  "Quaternion",
+  "SDF",
+  "Vector2",
+  "Vector3",
+  "bufferPolygon",
+  "haversineDistance",
+  "initialBearing",
+  "interpolateGreatCircle",
+  "isConvex",
+  "offsetPolygon",
+  "orientation",
+  "point",
+  "pointInRing",
+  "pointOnSegment",
+  "segmentIntersection",
+  "signedArea",
+  "vincentyDistance"
+ ],
+ "@pymath/geometry/buffer": [
+  "bufferPolygon",
+  "offsetPolygon"
+ ],
+ "@pymath/geometry/geodesic": [
+  "haversineDistance",
+  "initialBearing",
+  "interpolateGreatCircle",
+  "vincentyDistance"
+ ],
+ "@pymath/geometry/mesh": [
+  "Matrix4",
+  "Mesh",
+  "Quaternion",
+  "Vector3"
+ ],
+ "@pymath/geometry/polygon": [
+  "Polygon",
+  "isConvex",
+  "signedArea"
+ ],
+ "@pymath/geometry/primitives": [
+  "LineSegment",
+  "Point2",
+  "Vector2",
+  "point"
+ ],
+ "@pymath/geometry/sdf": [
+  "SDF"
+ ],
+ "@pymath/geometry/shapes": [
+  "Arc2D",
+  "Bounds2D",
+  "Circle2D",
+  "ComplexPolygon2D",
+  "Ellipse2D",
+  "Polyline2D"
+ ],
+ "@pymath/geometry/topology": [
+  "orientation",
+  "pointInRing",
+  "pointOnSegment",
+  "segmentIntersection"
+ ]
+}

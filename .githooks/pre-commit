@@ -1,0 +1,5 @@
+#!/bin/sh
+set -e
+echo "pre-commit: testing every component (skip with git commit --no-verify)"
+npm run check
+npm test

@@ -1,0 +1,27 @@
+{
+ "@pymath/scipy": [
+  "fft",
+  "integrate",
+  "interpolate",
+  "linalg",
+  "optimize",
+  "scipy",
+  "signal",
+  "spatial",
+  "special",
+  "stats"
+ ],
+ "@pymath/scipy/scipy": [
+  "default",
+  "fft",
+  "integrate",
+  "interpolate",
+  "linalg",
+  "optimize",
+  "scipy",
+  "signal",
+  "spatial",
+  "special",
+  "stats"
+ ]
+}

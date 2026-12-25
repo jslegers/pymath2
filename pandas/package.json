@@ -1,0 +1,27 @@
+{
+  "name": "@pymath/pandas",
+  "version": "2.0.0",
+  "type": "module",
+  "description": "pandas-inspired Series and DataFrame, plus chunked CSV.",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.js",
+    "./dataframe": "./src/dataframe.js",
+    "./out-of-core": "./src/out-of-core.js"
+  },
+  "files": [
+    "src",
+    "docs"
+  ],
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js tests/contract/*.test.js",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.js\" --test-coverage-lines=89 --test-coverage-branches=68 --test-coverage-functions=74 tests/unit/*.test.js tests/contract/*.test.js",
+    "check": "node scripts/check-syntax.mjs",
+    "docs": "node scripts/generate-api.mjs",
+    "api:update": "UPDATE_API_SNAPSHOT=1 node --test tests/contract/api.test.js && node scripts/generate-api.mjs",
+    "test:fuzz": "node scripts/pandas-differential-fuzz.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

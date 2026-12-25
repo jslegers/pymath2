@@ -1,0 +1,10 @@
+node_modules/
+coverage/
+target/
+tarballs/
+*.tgz
+*/src/wasm/pkg/
+**/test-results/
+**/playwright-report/
+**/.readme-*
+benchmark-current.json

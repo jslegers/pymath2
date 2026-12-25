@@ -1,0 +1,29 @@
+{
+  "name": "@pymath/dask",
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Dask-inspired task graphs, delayed values and a local scheduler.",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.js",
+    "./dask": "./src/dask.js",
+    "./dask-distributed": "./src/dask-distributed.js"
+  },
+  "files": [
+    "src",
+    "docs"
+  ],
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js tests/contract/*.test.js",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.js\" --test-coverage-lines=82 --test-coverage-branches=67 --test-coverage-functions=80 tests/unit/*.test.js tests/contract/*.test.js",
+    "check": "node scripts/check-syntax.mjs",
+    "docs": "node scripts/generate-api.mjs",
+    "api:update": "UPDATE_API_SNAPSHOT=1 node --test tests/contract/api.test.js && node scripts/generate-api.mjs"
+  },
+  "dependencies": {
+    "@pymath/zarr": "^2.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

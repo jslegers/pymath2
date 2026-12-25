@@ -1,0 +1,32 @@
+{
+  "name": "@pymath/distributed",
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Partitioned execution: distributed merge and group-by, HTTP transport, cluster registry, checkpoints and Raft.",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.js",
+    "./distributed": "./src/distributed.js",
+    "./distributed-runtime": "./src/distributed-runtime.js",
+    "./raft-cluster": "./src/raft-cluster.js",
+    "./production": "./src/production.js",
+    "./groupby": "./src/groupby.js"
+  },
+  "files": [
+    "src",
+    "docs"
+  ],
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js tests/contract/*.test.js",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.js\" --test-coverage-lines=92 --test-coverage-branches=58 --test-coverage-functions=83 tests/unit/*.test.js tests/contract/*.test.js",
+    "check": "node scripts/check-syntax.mjs",
+    "docs": "node scripts/generate-api.mjs",
+    "api:update": "UPDATE_API_SNAPSHOT=1 node --test tests/contract/api.test.js && node scripts/generate-api.mjs"
+  },
+  "dependencies": {
+    "@pymath/pandas": "^2.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

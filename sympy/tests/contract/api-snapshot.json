@@ -1,0 +1,31 @@
+{
+ "@pymath/sympy": [
+  "Expr",
+  "Poly",
+  "Rational",
+  "Symbol",
+  "diff",
+  "integrate",
+  "simplify",
+  "solve",
+  "symbols",
+  "sympy",
+  "sympyEx",
+  "verifyFloat"
+ ],
+ "@pymath/sympy/sympy": [
+  "Expr",
+  "Poly",
+  "Rational",
+  "Symbol",
+  "default",
+  "diff",
+  "integrate",
+  "simplify",
+  "solve",
+  "symbols",
+  "sympy",
+  "sympyEx",
+  "verifyFloat"
+ ]
+}

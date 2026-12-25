@@ -1,0 +1,45 @@
+{
+  "name": "@pymath/io",
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Serialization and file I/O: JSON, NPY, CSV, Arrow and Parquet.",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.js",
+    "./serialization": "./src/serialization.js",
+    "./arrow": "./src/arrow.js",
+    "./parquet": "./src/parquet.js",
+    "./files": "./src/files.js",
+    "./node": "./src/node/io.js"
+  },
+  "files": [
+    "src",
+    "docs"
+  ],
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js tests/contract/*.test.js",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.js\" --test-coverage-lines=61 --test-coverage-branches=68 --test-coverage-functions=67 tests/unit/*.test.js tests/contract/*.test.js",
+    "check": "node scripts/check-syntax.mjs",
+    "docs": "node scripts/generate-api.mjs",
+    "api:update": "UPDATE_API_SNAPSHOT=1 node --test tests/contract/api.test.js && node scripts/generate-api.mjs"
+  },
+  "dependencies": {
+    "@pymath/numpy": "^2.0.0",
+    "@pymath/pandas": "^2.0.0"
+  },
+  "peerDependencies": {
+    "apache-arrow": "*",
+    "parquetjs-lite": "*"
+  },
+  "peerDependenciesMeta": {
+    "apache-arrow": {
+      "optional": true
+    },
+    "parquetjs-lite": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

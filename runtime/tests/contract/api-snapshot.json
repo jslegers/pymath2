@@ -1,0 +1,29 @@
+{
+ "@pymath/runtime": [
+  "WorkerPool",
+  "analyzeHeapSnapshot",
+  "captureMemorySnapshot",
+  "compareMemorySnapshots",
+  "detectMemoryLeak",
+  "executeWorkerOperation",
+  "profileMemory",
+  "transferableResult",
+  "writeHeapSnapshot"
+ ],
+ "@pymath/runtime/memory-profiler": [
+  "analyzeHeapSnapshot",
+  "captureMemorySnapshot",
+  "compareMemorySnapshots",
+  "detectMemoryLeak",
+  "profileMemory",
+  "writeHeapSnapshot"
+ ],
+ "@pymath/runtime/node": [
+  "NodeWorkerPool",
+  "default"
+ ],
+ "@pymath/runtime/operations": [
+  "executeWorkerOperation",
+  "transferableResult"
+ ]
+}

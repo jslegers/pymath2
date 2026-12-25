@@ -1,0 +1,28 @@
+{
+ "@pymath/dask": [
+  "Array",
+  "Delayed",
+  "DistributedScheduler",
+  "compute",
+  "dask",
+  "delayed",
+  "distributed",
+  "from_array",
+  "get"
+ ],
+ "@pymath/dask/dask": [
+  "Array",
+  "Delayed",
+  "compute",
+  "dask",
+  "default",
+  "delayed",
+  "from_array"
+ ],
+ "@pymath/dask/dask-distributed": [
+  "DistributedScheduler",
+  "default",
+  "distributed",
+  "get"
+ ]
+}

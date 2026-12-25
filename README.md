@@ -4,6 +4,7 @@ Each directory is a self-contained component with its own source, documentation,
 
 | Repository | npm name | Contents |
 | --- | --- | --- |
+| `util` | `@pymath/util` | Shared error classes, an LRU cache and asynchronous timing helpers. |
 | `math` | `@pymath/math` | Python-math-style scalar functions, complex numbers, integration, interpolation, statistics and numeric tricks. |
 | `kernels` | `@pymath/kernels` | Typed-array kernels: CPU matrix multiplication, buffer helpers, memory pool, acceleration registry and backend selection. |
 | `storage` | `@pymath/storage` | Typed shared column storage with null masks, dtype promotion and worker transfer helpers. |
@@ -27,24 +28,25 @@ Each directory is a self-contained component with its own source, documentation,
 
 Publish from top to bottom; each package depends only on packages listed above it.
 
-1. `math`
-2. `kernels`
-3. `storage`
-4. `numpy` ← kernels, math
-5. `pandas`
-6. `polars` ← pandas
-7. `io` ← numpy, pandas
-8. `scipy` ← numpy
-9. `geometry`
-10. `sympy`
-11. `accel` ← kernels, math, numpy
-12. `zarr`
-13. `dask` ← zarr
-14. `xarray` ← numpy
-15. `distributed` ← pandas
-16. `runtime`
-17. `interop` ← io, math, numpy, pandas, storage
-18. `pymath` ← all of the above
+1. `util`
+2. `math`
+3. `kernels`
+4. `storage`
+5. `numpy` ← kernels, math
+6. `pandas`
+7. `polars` ← pandas
+8. `io` ← numpy, pandas
+9. `scipy` ← numpy
+10. `geometry`
+11. `sympy`
+12. `accel` ← kernels, math, numpy
+13. `zarr`
+14. `dask` ← zarr
+15. `xarray` ← numpy
+16. `distributed` ← pandas
+17. `runtime`
+18. `interop` ← io, math, numpy, pandas, storage
+19. `pymath` ← all of the above
 
 ## Option A: one GitHub repository
 

@@ -45,7 +45,8 @@
     "./raft": "./src/subpaths/raft.js",
     "./polars": "./src/subpaths/polars.js",
     "./scipy": "./src/subpaths/scipy.js",
-    "./geometry": "./src/subpaths/geometry.js"
+    "./geometry": "./src/subpaths/geometry.js",
+    "./util": "./src/subpaths/util.js"
   },
   "files": [
     "src",
@@ -78,7 +79,8 @@
     "@pymath/storage": "^2.0.0",
     "@pymath/sympy": "^2.0.0",
     "@pymath/xarray": "^2.0.0",
-    "@pymath/zarr": "^2.0.0"
+    "@pymath/zarr": "^2.0.0",
+    "@pymath/util": "^2.0.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.55.0"

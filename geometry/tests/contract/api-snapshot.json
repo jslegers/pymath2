@@ -4,6 +4,7 @@
   "Bounds2D",
   "Circle2D",
   "ComplexPolygon2D",
+  "ELLIPSOIDS",
   "Ellipse2D",
   "LineSegment",
   "Matrix4",
@@ -16,6 +17,12 @@
   "Vector2",
   "Vector3",
   "bufferPolygon",
+  "crossTrackDistance",
+  "ecefToGeodetic",
+  "fromUTM",
+  "fromWebMercator",
+  "geodeticToECEF",
+  "greatCircleDestination",
   "haversineDistance",
   "initialBearing",
   "interpolateGreatCircle",
@@ -25,8 +32,15 @@
   "point",
   "pointInRing",
   "pointOnSegment",
+  "rhumbBearing",
+  "rhumbDestination",
+  "rhumbDistance",
   "segmentIntersection",
   "signedArea",
+  "sphericalPolygonArea",
+  "toUTM",
+  "toWebMercator",
+  "utmZone",
   "vincentyDistance"
  ],
  "@pymath/geometry/buffer": [
@@ -72,5 +86,25 @@
   "pointInRing",
   "pointOnSegment",
   "segmentIntersection"
+ ],
+ "@pymath/geometry/ellipsoids": [
+  "ELLIPSOIDS",
+  "ecefToGeodetic",
+  "geodeticToECEF"
+ ],
+ "@pymath/geometry/navigation": [
+  "crossTrackDistance",
+  "greatCircleDestination",
+  "rhumbBearing",
+  "rhumbDestination",
+  "rhumbDistance",
+  "sphericalPolygonArea"
+ ],
+ "@pymath/geometry/projections": [
+  "fromUTM",
+  "fromWebMercator",
+  "toUTM",
+  "toWebMercator",
+  "utmZone"
  ]
 }

@@ -36,6 +36,21 @@ assert.ok(square);
 - Uses: no other packages.
 - Used by: `pymath`.
 
+## Geodesy
+
+Points are `[longitude, latitude]` in degrees and distances are metres. The module also offers reference ellipsoids, Earth-centred conversion, UTM and Web Mercator projections, great-circle and rhumb-line navigation and spherical polygon area. No datum transformations are applied.
+
+```js
+import assert from 'node:assert/strict';
+import { toUTM, fromUTM, rhumbDistance } from '@pymath/geometry';
+
+const brussels = [4.35, 50.85];
+const utm = toUTM(brussels);
+assert.equal(utm.zone, 31);
+assert.ok(Math.abs(fromUTM(utm)[0] - 4.35) < 1e-8);
+assert.ok(rhumbDistance(brussels, [4.40, 51.22]) > 40_000);
+```
+
 ## Documentation
 
 - [API reference](docs/API.md), generated from the exports.

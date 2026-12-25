@@ -76,6 +76,10 @@ jobs:
           path: sympy
       - uses: actions/checkout@v4
         with:
+          repository: ${{ github.repository_owner }}/pymath-util
+          path: util
+      - uses: actions/checkout@v4
+        with:
           repository: ${{ github.repository_owner }}/pymath-xarray
           path: xarray
       - uses: actions/checkout@v4

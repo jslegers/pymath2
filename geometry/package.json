@@ -13,7 +13,10 @@
     "./primitives": "./src/primitives.js",
     "./sdf": "./src/sdf.js",
     "./shapes": "./src/shapes.js",
-    "./topology": "./src/topology.js"
+    "./topology": "./src/topology.js",
+    "./ellipsoids": "./src/ellipsoids.js",
+    "./navigation": "./src/navigation.js",
+    "./projections": "./src/projections.js"
   },
   "files": [
     "src",

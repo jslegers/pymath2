@@ -1,0 +1,44 @@
+{
+ "@pymath/vision": [
+  "checkerboard",
+  "createCanvas",
+  "encodeFloatRGB",
+  "encodePNG",
+  "fbm2D",
+  "gradient",
+  "isCanvasAvailable",
+  "mulberry32",
+  "noiseField",
+  "plasma",
+  "proceduralSample",
+  "putRGBA",
+  "render",
+  "toPNG",
+  "toRGBA",
+  "valueNoise2D"
+ ],
+ "@pymath/vision/generate": [
+  "checkerboard",
+  "gradient",
+  "plasma",
+  "proceduralSample",
+  "render",
+  "toPNG",
+  "toRGBA"
+ ],
+ "@pymath/vision/noise": [
+  "fbm2D",
+  "mulberry32",
+  "noiseField",
+  "valueNoise2D"
+ ],
+ "@pymath/vision/encode": [
+  "encodeFloatRGB",
+  "encodePNG"
+ ],
+ "@pymath/vision/canvas": [
+  "createCanvas",
+  "isCanvasAvailable",
+  "putRGBA"
+ ]
+}

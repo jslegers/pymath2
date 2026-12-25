@@ -15,7 +15,8 @@ Each directory is a self-contained component with its own source, documentation,
 | `scipy` | `@pymath/scipy` | SciPy-inspired statistics, linear algebra, integration, optimization, interpolation, signal, spatial and special functions. |
 | `geometry` | `@pymath/geometry` | Computational geometry: primitives, polygons, topology, shapes, geodesics, SDFs and meshes. |
 | `sympy` | `@pymath/sympy` | SymPy-inspired symbolic expressions and exact rationals. |
-| `accel` | `@pymath/accel` | Optional acceleration: WebGPU, Rust/WebAssembly, CUDA adapter hooks, JIT tracing and device arrays. |
+| `accel` | `@pymath/accel` | Optional acceleration: WebGPU, Rust/WebAssembly, CUDA adapter hooks, JIT tracing, device arrays, PyTorch-style tensors and JAX helpers. |
+| `vision` | `@pymath/vision` | Image generation: procedural noise, PNG encoding, Canvas helpers (frontend + backend). |
 | `zarr` | `@pymath/zarr` | Zarr-inspired chunked array storage and codecs. |
 | `dask` | `@pymath/dask` | Dask-inspired task graphs, delayed values and a local scheduler. |
 | `xarray` | `@pymath/xarray` | xarray-inspired labelled n-dimensional arrays. |
@@ -40,7 +41,8 @@ Publish from top to bottom; each package depends only on packages listed above i
 10. `geometry`
 11. `sympy`
 12. `accel` ← kernels, math, numpy
-13. `zarr`
+13. `vision` ← numpy
+14. `zarr`
 14. `dask` ← zarr
 15. `xarray` ← numpy
 16. `distributed` ← pandas

@@ -46,7 +46,9 @@
     "./polars": "./src/subpaths/polars.js",
     "./scipy": "./src/subpaths/scipy.js",
     "./geometry": "./src/subpaths/geometry.js",
-    "./util": "./src/subpaths/util.js"
+    "./util": "./src/subpaths/util.js",
+    "./torch": "./src/subpaths/torch.js",
+    "./vision": "./src/subpaths/vision.js"
   },
   "files": [
     "src",
@@ -80,7 +82,8 @@
     "@pymath/sympy": "^2.0.0",
     "@pymath/xarray": "^2.0.0",
     "@pymath/zarr": "^2.0.0",
-    "@pymath/util": "^2.0.0"
+    "@pymath/util": "^2.0.0",
+    "@pymath/vision": "^2.0.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.55.0"

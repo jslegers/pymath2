@@ -11,7 +11,9 @@
     "./accel": "./src/accel.js",
     "./cuda": "./src/cuda.js",
     "./jit": "./src/jit.js",
-    "./device-array": "./src/device-array.js"
+    "./device-array": "./src/device-array.js",
+    "./torch": "./src/torch.js",
+    "./jax": "./src/device-array.js"
   },
   "files": [
     "src",

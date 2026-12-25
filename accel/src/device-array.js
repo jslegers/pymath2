@@ -11,6 +11,7 @@
 import { NDArray, array as npArray, asarray, zeros, ones, add, subtract, multiply, divide, matmul as npMatmul, sum as npSum, mean as npMean } from '@pymath/numpy/ndarray';
 import { isWebGPUAvailable, createWebGPUDevice, webgpuMatmul, webgpuAdd, webgpuMul, webgpuAxpy } from './webgpu.js';
 import { asContiguousF32, asContiguousF64 } from '@pymath/kernels/buffers';
+import { jit as accelJit, registerXLABackend } from './jit.js';
 
 const DEVICES = new Set(['cpu', 'gpu']);
 
@@ -219,6 +220,8 @@ export const jax = Object.freeze({
   devices,
   grad,
   vmap,
+  jit: accelJit,
+  registerXLABackend,
   numpy: {
     asarray: asarray_device,
     zeros: zeros_device,

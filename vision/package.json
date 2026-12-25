@@ -1,0 +1,28 @@
+{
+  "name": "@pymath/vision",
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Image generation and pixel buffers for frontend (Canvas) and backend (raw RGBA / PNG). Pure JavaScript.",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.js",
+    "./generate": "./src/generate.js",
+    "./noise": "./src/noise.js",
+    "./encode": "./src/encode.js",
+    "./canvas": "./src/canvas.js"
+  },
+  "files": ["src", "docs"],
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js tests/contract/*.test.js",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.js\" tests/unit/*.test.js tests/contract/*.test.js",
+    "check": "node scripts/check-syntax.mjs",
+    "docs": "node scripts/generate-api.mjs",
+    "api:update": "UPDATE_API_SNAPSHOT=1 node --test tests/contract/api.test.js && node scripts/generate-api.mjs"
+  },
+  "dependencies": {
+    "@pymath/numpy": "^2.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

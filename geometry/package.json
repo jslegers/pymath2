@@ -17,7 +17,8 @@
     "./ellipsoids": "./src/ellipsoids.js",
     "./navigation": "./src/navigation.js",
     "./projections": "./src/projections.js",
-    "./vector-io": "./src/vector-io.js"
+    "./vector-io": "./src/vector-io.js",
+    "./shapely": "./src/shapely.js"
   },
   "files": [
     "src",

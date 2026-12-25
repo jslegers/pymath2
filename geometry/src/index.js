@@ -12,3 +12,17 @@ export * from './ellipsoids.js';
 export * from './navigation.js';
 export * from './projections.js';
 
+
+// Shapely-inspired geometry classes and planar operations. `Polygon` remains
+// the established polygon class from polygon.js; the GeoJSON model is also
+// available as `GeoPolygon` and as `Polygon` from the ./shapely subpath.
+export {
+  Geometry, Point, MultiPoint, LineString, LinearRing, MultiLineString,
+  Polygon as GeoPolygon, MultiPolygon, GeometryCollection, asGeometry,
+  getCoordinates, getParts, bounds as geometryBounds, area as geometryArea,
+  length as geometryLength, centroid as geometryCentroid, distance, intersects,
+  contains, within, covers, touches, disjoint, equalsExact, isValid, isSimple,
+  convexHull, simplify, lineLocatePoint, lineInterpolatePoint, nearestPoints,
+  orient, buffer as geometryBuffer, boundary, envelope, representativePoint,
+  reverse, segmentize, snap, isCCW
+} from './shapely.js';

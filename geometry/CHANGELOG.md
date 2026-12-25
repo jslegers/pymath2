@@ -19,3 +19,9 @@
   - Local topocentric ENU conversion (`geodeticToENU` / `enuToGeodetic`).
   - Universal Polar Stereographic (`toUPS` / `fromUPS`) for polar regions outside UTM.
 - Added a Node-only Fiona adapter for GeoPackage and Shapefile I/O (superseded in the current unreleased version by the browser- and Node-compatible JavaScript implementation).
+
+## Unreleased
+
+- Added a native JavaScript Shapely-inspired geometry model and planar operations: GeoJSON geometry classes, measurements, spatial predicates, convex hull, simplification, line interpolation/projection, nearest points, boundary/envelope, orientation, segmentization, snapping, and point/polygon buffers.
+- Added the `@pymath/geometry/shapely` subpath and backwards-compatible aliases from the main entry point.
+- Documented planar XY scope and unsupported GEOS/Shapely operations explicitly.

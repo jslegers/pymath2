@@ -29,7 +29,7 @@ assert.ok(square);
 
 ## Import paths
 
-`@pymath/geometry`, `@pymath/geometry/buffer`, `@pymath/geometry/geodesic`, `@pymath/geometry/mesh`, `@pymath/geometry/polygon`, `@pymath/geometry/primitives`, `@pymath/geometry/sdf`, `@pymath/geometry/shapes`, `@pymath/geometry/topology`
+`@pymath/geometry`, `@pymath/geometry/buffer`, `@pymath/geometry/geodesic`, `@pymath/geometry/mesh`, `@pymath/geometry/polygon`, `@pymath/geometry/primitives`, `@pymath/geometry/sdf`, `@pymath/geometry/shapes`, `@pymath/geometry/shapely`, `@pymath/geometry/topology`
 
 ## Dependencies
 
@@ -55,6 +55,26 @@ const featureCollection = { type: 'FeatureCollection', features: [] };
 In browsers, pass GeoPackage bytes (`Uint8Array`, `ArrayBuffer`, or `Blob`) and set `format: 'gpkg'` when the source is not a path. Shapefiles are multi-file datasets: pass `{ shp, dbf, prj }` byte parts to read, and `writeVector({ format: 'shp' }, collection)` returns the component byte arrays. The caller can save those parts or package them into a ZIP.
 
 Shapefile output supports Point, MultiPoint, LineString, MultiLineString and Polygon (XY coordinates); DBF attribute names are limited to 10 characters by the format. GeoPackage supports the GeoJSON geometry types in 2D and stores CRS identifiers. Coordinate reprojection is not performed: coordinates must already be in the requested CRS. GeoPackage browser and Node reads/writes are asynchronous because SQLite initialization is asynchronous.
+
+## Shapely-inspired planar geometry
+
+The package includes a pure-JavaScript GeoJSON geometry model and common Shapely-style operations. Import the full geometry model from `@pymath/geometry/shapely`; the main package also exports the classes as `Point`, `LineString`, `GeoPolygon`, etc. (`Polygon` remains the existing polygon class for backwards compatibility).
+
+```js
+import { Point, LineString, Polygon, distance, intersects, convexHull,
+  simplify, lineInterpolatePoint, buffer } from '@pymath/geometry/shapely';
+
+const site = new Polygon([[[0,0],[4,0],[4,4],[0,4],[0,0]]]);
+const sensor = new Point([2,2]);
+console.log(site.area, site.centroid, site.contains(sensor));
+console.log(distance(sensor, new Point([8,2])));
+console.log(convexHull(new LineString([[0,0],[2,1],[4,0]])));
+console.log(buffer(sensor, 10));
+```
+
+Supported features include Point, MultiPoint, LineString, LinearRing, MultiLineString, Polygon (including interior rings), MultiPolygon, and GeometryCollection; bounds, area, length, centroid, distance, nearest points, spatial predicates, convex hull, simplification, line interpolation/projection, boundary, envelope, representative points, orientation, segmentization, snapping, and point buffers and convex, hole-free polygon buffers.
+
+These are planar XY operations, not geodesic calculations. Z/M ordinates are preserved in coordinates where possible but do not participate in measurements or predicates. This is a useful Shapely-inspired subset, not a complete replacement for GEOS/Shapely: general polygon overlay (`union`, `difference`, `intersection`), robust make-valid, arbitrary line buffering, and full topology guarantees are not implemented. Use projected coordinates for metric operations.
 
 ## Geodesy
 

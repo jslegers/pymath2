@@ -38,17 +38,23 @@ assert.ok(square);
 
 ## Geodesy
 
-Points are `[longitude, latitude]` in degrees and distances are metres. The module also offers reference ellipsoids, Earth-centred conversion, UTM and Web Mercator projections, great-circle and rhumb-line navigation and spherical polygon area. No datum transformations are applied.
+Points are `[longitude, latitude]` in degrees and distances are metres. The module also offers reference ellipsoids, Earth-centred conversion, UTM / UPS / Web Mercator projections, great-circle and rhumb-line navigation, Vincenty ellipsoidal geodesics, auxiliary latitudes, local ENU frames and spherical polygon area. No datum transformations are applied. All routines are pure numeric JavaScript and therefore work on both frontend and backend; the same formulas can be evaluated on GPU shaders.
 
 ```js
 import assert from 'node:assert/strict';
-import { toUTM, fromUTM, rhumbDistance } from '@pymath/geometry';
+import { toUTM, fromUTM, rhumbDistance, vincentyInverse, toUPS } from '@pymath/geometry';
 
 const brussels = [4.35, 50.85];
 const utm = toUTM(brussels);
 assert.equal(utm.zone, 31);
 assert.ok(Math.abs(fromUTM(utm)[0] - 4.35) < 1e-8);
 assert.ok(rhumbDistance(brussels, [4.40, 51.22]) > 40_000);
+
+const inv = vincentyInverse(brussels, [4.40, 51.22]);
+assert.ok(inv.distance > 40_000 && inv.initialBearing < 10);
+
+const ups = toUPS([0, 89]);
+assert.equal(ups.hemisphere, 'N');
 ```
 
 ## Documentation

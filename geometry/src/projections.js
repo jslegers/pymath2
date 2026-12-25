@@ -1,4 +1,5 @@
-/** Universal Transverse Mercator (Krüger series) and spherical Web Mercator. */
+/** Universal Transverse Mercator (Krüger series), spherical Web Mercator and
+ * Universal Polar Stereographic (UPS). Pure numeric – CPU & GPU friendly. */
 import { ELLIPSOIDS } from './ellipsoids.js';
 
 const RAD = Math.PI / 180, K0 = 0.9996, FALSE_EASTING = 500000, FALSE_NORTHING = 10000000;
@@ -66,4 +67,59 @@ export function toWebMercator([lon, lat]) {
 }
 export function fromWebMercator([x, y]) {
   return [x / WEB_RADIUS / RAD, (2 * Math.atan(Math.exp(y / WEB_RADIUS)) - Math.PI / 2) / RAD];
+}
+
+/* ------------------------------------------------------------------ */
+/* Universal Polar Stereographic (UPS) – polar complement of UTM.     */
+/* Formulas follow Snyder / GeographicLib / PROJ (stereographic).     */
+/* ------------------------------------------------------------------ */
+
+const UPS_K0 = 0.994, UPS_FALSE = 2000000;
+
+/**
+ * Convert [lon, lat] to UPS { hemisphere, easting, northing }.
+ * Formulas follow Snyder / GeographicLib PolarStereographic (k0 = 0.994).
+ * Pure numeric – suitable for CPU and GPU.
+ */
+export function toUPS([lon, lat], { ellipsoid = ELLIPSOIDS.WGS84 } = {}) {
+  const e = ellipsoid;
+  const ecc = Math.sqrt(e.flattening * (2 - e.flattening));
+  const hemisphere = lat >= 0 ? 'N' : 'S';
+  const φ = Math.abs(lat) * RAD;                 // work with positive latitude
+  const λ = lon * RAD;
+  // Snyder 21-4 / GeographicLib: t = tan(π/4 − φ/2) / [(1−e sinφ)/(1+e sinφ)]^(e/2)
+  const t = Math.tan(Math.PI / 4 - φ / 2) /
+    Math.pow((1 - ecc * Math.sin(φ)) / (1 + ecc * Math.sin(φ)), ecc / 2);
+  const ρ = 2 * e.semiMajor * UPS_K0 * t /
+    Math.sqrt(Math.pow(1 + ecc, 1 + ecc) * Math.pow(1 - ecc, 1 - ecc));
+  const easting = UPS_FALSE + ρ * Math.sin(λ);
+  // Northing: for northern hemisphere decreases toward pole; southern is mirrored
+  const northing = hemisphere === 'N'
+    ? UPS_FALSE - ρ * Math.cos(λ)
+    : UPS_FALSE + ρ * Math.cos(λ);
+  return { hemisphere, easting, northing };
+}
+
+/**
+ * Inverse of toUPS. Fixed-point iteration recovers geodetic latitude.
+ */
+export function fromUPS({ hemisphere, easting, northing }, { ellipsoid = ELLIPSOIDS.WGS84 } = {}) {
+  if (hemisphere !== 'N' && hemisphere !== 'S') throw new TypeError("hemisphere must be 'N' or 'S'");
+  const e = ellipsoid;
+  const ecc = Math.sqrt(e.flattening * (2 - e.flattening));
+  const dx = easting - UPS_FALSE;
+  const dy = hemisphere === 'N' ? UPS_FALSE - northing : northing - UPS_FALSE;
+  const ρ = Math.hypot(dx, dy);
+  if (ρ < 1e-12) return [0, hemisphere === 'N' ? 90 : -90];
+  const t = ρ * Math.sqrt(Math.pow(1 + ecc, 1 + ecc) * Math.pow(1 - ecc, 1 - ecc)) /
+    (2 * e.semiMajor * UPS_K0);
+  // Fixed-point: φ = π/2 − 2 atan( t * [(1−e sinφ)/(1+e sinφ)]^(e/2) )
+  let φ = Math.PI / 2 - 2 * Math.atan(t);
+  for (let i = 0; i < 12; i++) {
+    const s = Math.sin(φ);
+    φ = Math.PI / 2 - 2 * Math.atan(t * Math.pow((1 - ecc * s) / (1 + ecc * s), ecc / 2));
+  }
+  if (hemisphere === 'S') φ = -φ;
+  const λ = Math.atan2(dx, dy);
+  return [((λ / RAD + 540) % 360) - 180, φ / RAD];
 }

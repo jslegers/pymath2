@@ -63,7 +63,7 @@
     "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.js\" tests/integration/*.test.js tests/contract/*.test.js",
     "check": "node scripts/check-syntax.mjs",
     "docs": "node scripts/generate-api.mjs",
-    "api:update": "UPDATE_API_SNAPSHOT=1 node --test tests/contract/api.test.js && node scripts/generate-api.mjs",
+    "api:update": "node scripts/update-api.mjs",
     "test:browser": "node scripts/generate-import-map.mjs && playwright test",
     "bench": "node benchmarks/run.js",
     "test:differential": "node scripts/differential-check.js"

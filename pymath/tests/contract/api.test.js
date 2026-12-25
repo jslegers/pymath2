@@ -70,3 +70,35 @@ test('legacy component subpaths use explicit exports', () => {
   }
 });
 
+test('geometry exports stay within the geometry entry point', async () => {
+  const [geometry, componentGeometry, accel, root] = await Promise.all([
+    import('pymath/geometry'),
+    import('@pymath/geometry'),
+    import('pymath/accel'),
+    import('pymath'),
+  ]);
+
+  // The compatibility subpath is a reviewed allowlist, not a wildcard barrel.
+  assert.deepEqual(Object.keys(geometry).sort(), Object.keys(componentGeometry).sort());
+  const source = fs.readFileSync(
+    new URL('../../src/subpaths/geometry.js', import.meta.url),
+    'utf8',
+  );
+  assert.doesNotMatch(source, /^\s*export\s+\*\s+from\s/m);
+
+  // Geometry symbols must not leak into unrelated public surfaces. The root
+  // package exposes geometry only as the deliberate `geometry` namespace.
+  const geometryOnly = [
+    'GeoPolygon', 'Geometry', 'GeometryCollection', 'LineString', 'LinearRing',
+    'MultiLineString', 'MultiPoint', 'MultiPolygon', 'Point', 'asGeometry',
+    'geometryArea', 'geometryBounds', 'geometryBuffer', 'geometryCentroid',
+    'geometryLength', 'getCoordinates', 'getParts', 'lineInterpolatePoint',
+    'lineLocatePoint', 'nearestPoints', 'representativePoint', 'segmentize',
+  ];
+  for (const name of geometryOnly) {
+    assert.ok(name in geometry, `pymath/geometry is missing ${name}`);
+    assert.ok(!(name in accel), `geometry export ${name} leaked into pymath/accel`);
+    assert.ok(!(name in root), `geometry export ${name} leaked into the pymath root`);
+  }
+  assert.ok(root.geometry, 'pymath root should expose the geometry namespace');
+});

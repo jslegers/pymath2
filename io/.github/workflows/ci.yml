@@ -37,6 +37,16 @@ jobs:
       - run: echo '{"private":true,"workspaces":["*"]}' > package.json && npm install
       - run: npm test
         working-directory: io
+      - name: API docs match exports
+        if: matrix.node-version == 22
+        working-directory: io
+        run: |
+          npm run docs
+          # Contract tests already assert equality; this surfaces a dirty tree early.
+          git diff --exit-code -- docs/API.md || {
+            echo "docs/API.md was stale relative to exports. The pre-commit hook regenerates it; run npm run docs and commit."
+            exit 1
+          }
       - run: npm run check
         working-directory: io
       - if: matrix.node-version == 22

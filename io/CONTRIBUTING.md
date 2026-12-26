@@ -14,3 +14,14 @@ Clone the pymath repositories side by side, then in their parent directory:
 echo '{"private":true,"workspaces":["*"]}' > package.json
 npm install
 ```
+
+## API reference
+
+`docs/API.md` is generated from the package exports. Do not edit it by hand.
+
+- Locally: `npm run docs`
+- Every commit: the repository pre-commit hook runs `npm run docs` in each
+  component that defines a `docs` script and stages the resulting `docs/API.md`
+  files, so API docs stay in sync automatically.
+- CI: the contract test fails if `docs/API.md` does not match the live exports; the message says to run `npm run docs`.
+

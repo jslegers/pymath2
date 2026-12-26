@@ -24,3 +24,11 @@ otherwise that test skips.
 
 Reproducible local verification matches CI: same Node major versions (18+ for
 compat backend, 22.5+ for native), `npm test`, and `npm run bench:check`.
+
+## Automatic API docs on commit
+
+The monorepo pre-commit hook regenerates every component's `docs/API.md` from
+exports and stages the files before tests run. After changing public exports,
+a normal `git commit` is enough; you do not need a separate docs commit. Use
+`git commit --no-verify` only when you intentionally skip the hook.
+

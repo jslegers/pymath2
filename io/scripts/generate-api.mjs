@@ -2,4 +2,7 @@
 import fs from 'node:fs';
 import { renderApi } from './api-surface.mjs';
 
-fs.writeFileSync(new URL('../docs/API.md', import.meta.url), await renderApi());
+const target = new URL('../docs/API.md', import.meta.url);
+const text = await renderApi();
+fs.writeFileSync(target, text);
+console.log(`Wrote ${target.pathname}`);

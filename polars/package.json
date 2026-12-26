@@ -2,11 +2,12 @@
   "name": "@pymath/polars",
   "version": "2.0.0",
   "type": "module",
-  "description": "Polars-inspired lazy query and expression API.",
+  "description": "Polars-inspired lazy query API with internal WASM/WebGPU backends and pure-JS fallback (nodejs-polars-aligned surface, no native addons).",
   "license": "MIT",
   "exports": {
     ".": "./src/index.js",
-    "./polars": "./src/polars.js"
+    "./polars": "./src/polars.js",
+    "./backends": "./src/backends/index.js"
   },
   "files": [
     "src",

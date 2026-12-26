@@ -10,7 +10,7 @@ Each directory is a self-contained component with its own source, documentation,
 | `storage` | `@pymath/storage` | Typed shared column storage with null masks, dtype promotion and worker transfer helpers. | [API](storage/docs/API.md) | [Samples](storage/docs/SAMPLES.md) |
 | `numpy` | `@pymath/numpy` | NumPy-inspired n-dimensional arrays, linear algebra, FFT and masked arrays. | [API](numpy/docs/API.md) | [Samples](numpy/docs/SAMPLES.md) |
 | `pandas` | `@pymath/pandas` | pandas-inspired Series and DataFrame, plus chunked CSV. | [API](pandas/docs/API.md) | [Samples](pandas/docs/SAMPLES.md) |
-| `polars` | `@pymath/polars` | Polars-inspired lazy query and expression API. | [API](polars/docs/API.md) | [Samples](polars/docs/SAMPLES.md) |
+| `polars` | `@pymath/polars` | Polars-inspired lazy query API with internal WASM/WebGPU backends and pure-JS fallback. | [API](polars/docs/API.md) | [Samples](polars/docs/SAMPLES.md) |
 | `io` | `@pymath/io` | Serialization and file I/O: JSON, NPY, CSV, Arrow and Parquet. | [API](io/docs/API.md) | [Samples](io/docs/SAMPLES.md) |
 | `scipy` | `@pymath/scipy` | SciPy-inspired statistics, linear algebra, integration, optimization, interpolation, signal, spatial and special functions. | [API](scipy/docs/API.md) | [Samples](scipy/docs/SAMPLES.md) |
 | `geometry` | `@pymath/geometry` | Computational geometry: primitives, polygons, topology, shapes, geodesics, SDFs and meshes. | [API](geometry/docs/API.md) | [Samples](geometry/docs/SAMPLES.md) |

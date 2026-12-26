@@ -1,6 +1,6 @@
 # @pymath/polars
 
-Polars-inspired lazy query and expression API.
+Polars-inspired lazy query and expression API with internal WebAssembly / WebGPU backends and a pure JavaScript fallback (nodejs-polars-aligned surface; no native addons).
 
 Part of the pymath family. It is an independent JavaScript implementation: names follow the Python library where that helps, but it is a subset and not a drop-in replacement.
 
@@ -42,3 +42,18 @@ assert.equal(out.length, 1);
 - [POLARS-API](docs/guides/POLARS-API.md), carried over from pymath 1.x.
 - [Testing](docs/TESTING.md)
 - [Contributing](CONTRIBUTING.md), [security](SECURITY.md), [changelog](CHANGELOG.md)
+
+
+## Backends
+
+| Backend | When | Notes |
+| --- | --- | --- |
+| **wasm** | `WebAssembly` available | Embedded `sum_f64` kernel; no external WASM download |
+| **webgpu** | `navigator.gpu` | Capability path for future GPU reductions |
+| **js** | Always | Pure JavaScript; used when WASM/GPU unavailable |
+
+```js
+import { initPolars, getPolarsBackend } from '@pymath/polars';
+await initPolars('auto');
+console.log(getPolarsBackend());
+```

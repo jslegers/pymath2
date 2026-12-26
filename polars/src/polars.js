@@ -1,8 +1,23 @@
 /**
- * Polars-inspired columnar query API. LazyFrame defers operations until collect().
- * Expressions are immutable and evaluate once per row; no external dependency required.
+ * Polars-inspired columnar query API (API surface aligned with nodejs-polars patterns).
+ * LazyFrame defers operations until collect(). Expressions are immutable.
+ *
+ * Runtime backends (internal, no external packages):
+ *   - WebAssembly numeric kernels when WebAssembly is available
+ *   - WebGPU capability path when navigator.gpu exists
+ *   - Pure JavaScript fallback for all browsers and Node.js
+ *
+ * nodejs-polars ships native Rust via N-API; this package internalizes the
+ * front-end API without native addons. Call `initPolars()` once to select the
+ * best available backend.
  */
 import { DataFrame, Series, concat, merge, mergeAsOf } from '@pymath/pandas/dataframe';
+import {
+  initBackend,
+  getBackend,
+  backendName,
+  preferredBackendSync,
+} from './backends/index.js';
 
 /** Lazy expression node; methods return new Expr for chaining. */
 export class Expr {
@@ -105,7 +120,7 @@ export class Expr {
 }
 
 function asExpr(x){return x instanceof Expr?x:lit(x);}
-function aggregate(expr,op,q=0.5){return new Expr((rows)=>{const a=rows.map((r,i)=>expr._fn(r,i)).filter(v=>v!=null&&Number.isFinite(Number(v))).map(Number);if(op==='count')return a.length;if(!a.length)return NaN;if(op==='sum')return a.reduce((x,y)=>x+y,0);if(op==='mean')return a.reduce((x,y)=>x+y,0)/a.length;if(op==='min')return Math.min(...a);if(op==='max')return Math.max(...a);if(op==='std'||op==='var'){const m=a.reduce((x,y)=>x+y,0)/a.length;const v=a.reduce((s,x)=>s+(x-m)**2,0)/(a.length>1?a.length-1:1);return op==='var'?v:Math.sqrt(v);}if(op==='median'){const s=[...a].sort((x,y)=>x-y);const m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2;}if(op==='quantile'){const s=[...a].sort((x,y)=>x-y);const pos=(s.length-1)*q;const lo=Math.floor(pos),hi=Math.ceil(pos);return lo===hi?s[lo]:s[lo]*(hi-pos)+s[hi]*(pos-lo);}if(op==='mode'){const freq=new Map();let best=a[0],bc=0;for(const v of a){const c=(freq.get(v)||0)+1;freq.set(v,c);if(c>bc){bc=c;best=v;}}return best;}return NaN;},expr._name);}
+function aggregate(expr,op,q=0.5){return new Expr((rows)=>{const raw=rows.map((r,i)=>expr._fn(r,i));const a=raw.filter(v=>v!=null&&Number.isFinite(Number(v))).map(Number);if(op==='count')return a.length;if(!a.length)return NaN;const eng=getBackend();if(op==='sum')return eng.sum(a).sum;if(op==='mean'){const m=eng.mean(a);return m==null?NaN:m;}if(op==='min')return eng.min(a);if(op==='max')return eng.max(a);if(op==='std'||op==='var'){const m=a.reduce((x,y)=>x+y,0)/a.length;const v=a.reduce((s,x)=>s+(x-m)**2,0)/(a.length>1?a.length-1:1);return op==='var'?v:Math.sqrt(v);}if(op==='median'){const s=[...a].sort((x,y)=>x-y);const m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2;}if(op==='quantile'){const s=[...a].sort((x,y)=>x-y);const pos=(s.length-1)*q;const lo=Math.floor(pos),hi=Math.ceil(pos);return lo===hi?s[lo]:s[lo]*(hi-pos)+s[hi]*(pos-lo);}if(op==='mode'){const freq=new Map();let best=a[0],bc=0;for(const v of a){const c=(freq.get(v)||0)+1;freq.set(v,c);if(c>bc){bc=c;best=v;}}return best;}return NaN;},expr._name);}
 export const col=name=>new Expr(r=>r[name],name);
 export const lit=value=>new Expr(()=>value);
 export const when=condition=>({then:value=>({otherwise:other=>new Expr((r,i)=>asExpr(condition)._fn(r,i)?asExpr(value)._fn(r,i):asExpr(other)._fn(r,i))})});
@@ -174,5 +189,42 @@ class LazyGroupBy {
 export const lazy=df=>new LazyFrame(df);
 export const fromRecords=rows=>new DataFrame(rows);
 export const readCsv=(text,options)=>DataFrame.readCSV(text,options);
-export const polars=Object.freeze({DataFrame,Series,LazyFrame,Expr,col,lit,when,lazy,fromRecords,readCsv,concat,join:merge});
+export const readCSV=readCsv;
+export const concatFrames=concat;
+export const join=merge;
+
+/** Select WASM / WebGPU / JS backend. Safe to call multiple times. */
+export async function initPolars(preference = 'auto') {
+  return initBackend(preference);
+}
+
+export function getPolarsBackend() {
+  return backendName();
+}
+
+/**
+ * Namespace mirror of nodejs-polars `pl` default export.
+ * Eager DataFrame/Series come from @pymath/pandas; lazy query API is local.
+ */
+export const polars = Object.freeze({
+  DataFrame,
+  Series,
+  LazyFrame,
+  Expr,
+  col,
+  lit,
+  when,
+  lazy,
+  fromRecords,
+  readCsv,
+  readCSV,
+  concat,
+  join: merge,
+  merge,
+  mergeAsOf,
+  initPolars,
+  getPolarsBackend,
+  preferredBackendSync,
+});
+
 export default polars;

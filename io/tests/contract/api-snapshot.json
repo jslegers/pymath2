@@ -14,6 +14,7 @@
   "decodeArrayJSON",
   "decodeDataFrameJSON",
   "decodeNPY",
+  "default",
   "deserializeOrderBy",
   "encodeArrayJSON",
   "encodeDataFrameJSON",

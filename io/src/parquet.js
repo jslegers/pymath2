@@ -208,8 +208,12 @@ export async function createParquetJsAdapter() {
 
 export async function* readParquetBatches(source, options = {}) {
   const adapter = requireAdapter();
-  const { DataFrame } = await import('@pymath/pandas/dataframe');
+  const DataFrame = await loadDataFrame();
   for await (const batch of adapter.readBatches(source, options)) {
+    if (!DataFrame) {
+      yield batch;
+      continue;
+    }
     yield batch instanceof DataFrame ? batch : new DataFrame(batch);
   }
 }
@@ -227,15 +231,23 @@ export async function* scanParquetBatches(source, { columns = null, filters = nu
   if (columns != null && (!Array.isArray(columns) || columns.some((c) => typeof c !== 'string'))) {
     throw new TypeError('columns must be an array of column names');
   }
-  const { DataFrame } = await import('@pymath/pandas/dataframe');
+  const DataFrame = await loadDataFrame();
   if (typeof adapter.scanBatches === 'function') {
     for await (const batch of adapter.scanBatches(source, { ...options, columns, filters, batchSize })) {
+      if (!DataFrame) {
+        yield batch;
+        continue;
+      }
       yield batch instanceof DataFrame ? batch : new DataFrame(batch);
     }
     return;
   }
   // Fallback: read all then project (still better than a hard fail for simple adapters)
   for await (const batch of adapter.readBatches(source, { ...options, batchSize })) {
+    if (!DataFrame) {
+      yield batch;
+      continue;
+    }
     const frame = batch instanceof DataFrame ? batch : new DataFrame(batch);
     yield columns ? frame.select?.(columns) ?? frame : frame;
   }

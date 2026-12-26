@@ -103,3 +103,8 @@ Then push the branch with the command it prints. To keep developing in the singl
 - Browsers now need a bundler or an import map, because packages import each other by name. `pymath/scripts/generate-import-map.mjs` shows how.
 - Worker scripts should be loaded from `@pymath/runtime`, for example `runtime/src/workers/compute-worker.js`.
 - Deep file paths such as `pymath/src/science/ndarray.js` no longer exist. Use the package import paths.
+
+## API snapshots
+
+Pre-commit runs `node scripts/update-all-api-snapshots.mjs` so every `docs/API.md` and `tests/contract/api-snapshot.json` is regenerated from live exports before the commit is created. See [HOOKS.md](./HOOKS.md).
+

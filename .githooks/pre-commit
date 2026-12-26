@@ -5,44 +5,34 @@ set -e
 root="$(git rev-parse --show-toplevel 2>/dev/null)" || root="."
 cd "$root"
 
-echo "pre-commit: regenerating API docs + export snapshots from live code"
+echo "pre-commit: regenerating ALL API snapshots + docs from live export surface"
 export UPDATE_API_SNAPSHOT=1
 export PYMATH_AUTO_UPDATE_SNAPSHOT=1
 
-# 1) Docs + snapshots for every component
-if [ -f scripts/update-all-api-snapshots.mjs ]; then
-  node scripts/update-all-api-snapshots.mjs || {
-    echo "pre-commit: snapshot/docs update reported failures (continuing to stage successful files)" >&2
-  }
-else
-  # Fallback: per-package docs only
-  for dir in */; do
-    name="${dir%/}"
-    [ -f "$name/scripts/generate-api.mjs" ] || continue
-    (cd "$name" && npm run docs) || true
-  done
+if [ ! -f scripts/update-all-api-snapshots.mjs ]; then
+  echo "pre-commit: missing scripts/update-all-api-snapshots.mjs" >&2
+  exit 1
 fi
 
-# 2) Stage generated artifacts so the commit always includes them
-staged=""
+# Must succeed — otherwise the commit would ship stale snapshots
+node scripts/update-all-api-snapshots.mjs
+
+# Stage every generated artifact (including new packages)
+echo "pre-commit: staging API.md and api-snapshot.json"
 for dir in */; do
   name="${dir%/}"
   [ -f "$name/package.json" ] || continue
   for f in "$name/docs/API.md" "$name/tests/contract/api-snapshot.json"; do
     if [ -f "$f" ]; then
       git add -- "$f" 2>/dev/null || true
-      staged="$staged $f"
     fi
   done
 done
-if [ -n "$staged" ]; then
-  echo "pre-commit: staged API artifacts:$staged"
-fi
+# Also stage if git detects modifications under docs/ or contract/
+git add -- '*/docs/API.md' '*/tests/contract/api-snapshot.json' 2>/dev/null || true
 
-# 3) Full workspace check + test (snapshots already aligned)
-echo "pre-commit: testing every component"
+echo "pre-commit: running workspace check + tests (strict snapshots)"
 npm run check
-# Tests run without auto-update so CI and local agree after staging
 unset UPDATE_API_SNAPSHOT
 unset PYMATH_AUTO_UPDATE_SNAPSHOT
 npm test

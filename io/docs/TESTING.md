@@ -48,3 +48,8 @@ After changing public exports, run tests or commit as usual — API.md updates a
 
 `npm run dead-code` scans `src/` for unused private fields/methods (`#x`, `_x`). Default is warn; set `PYMATH_DEAD_CODE=error` to fail. See root `DEAD-CODE.md`.
 
+
+## Coverage
+
+`npm run test:coverage` excludes vendored `src/parquet/hy/**` (hyparquet internal copy). First-party `src/**` must meet the line/branch/function thresholds in `package.json`.
+

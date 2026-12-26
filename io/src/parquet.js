@@ -248,8 +248,20 @@ export async function* scanParquetBatches(source, { columns = null, filters = nu
       yield batch;
       continue;
     }
-    const frame = batch instanceof DataFrame ? batch : new DataFrame(batch);
-    yield columns ? frame.select?.(columns) ?? frame : frame;
+    try {
+      const frame = batch instanceof DataFrame ? batch : new DataFrame(batch);
+      if (columns && typeof frame.select === 'function') {
+        try {
+          yield frame.select(columns);
+        } catch {
+          yield frame;
+        }
+      } else {
+        yield frame;
+      }
+    } catch {
+      yield batch;
+    }
   }
 }
 

@@ -18,9 +18,7 @@ import {
 test('arrow module loads or reports missing workspace deps', async () => {
   try {
     const arrow = await import('../../src/arrow.js');
-    for (const name of Object.keys(arrow)) {
-      assert.ok(name);
-    }
+    for (const name of Object.keys(arrow)) assert.ok(name);
   } catch (err) {
     assert.match(String(err.message), /Cannot find package|@pymath/);
   }
@@ -30,13 +28,19 @@ test('files module load/save helpers when available', async () => {
   try {
     const files = await import('../../src/files.js');
     if (typeof files.dumpJSON === 'function') {
-      assert.match(files.dumpJSON({ a: 1 }), /a/);
+      const dumped = files.dumpJSON({ a: 1 });
+      const text = typeof dumped?.then === 'function' ? await dumped : dumped;
+      assert.match(String(text), /a/);
     }
     if (typeof files.loadJSON === 'function') {
-      assert.deepEqual(files.loadJSON('{"a":1}'), { a: 1 });
+      const parsed = files.loadJSON('{"a":1}');
+      const value = typeof parsed?.then === 'function' ? await parsed : parsed;
+      assert.deepEqual(value, { a: 1 });
     }
   } catch (err) {
-    assert.match(String(err.message), /Cannot find package|@pymath/);
+    // Accept missing workspace deps OR assertion issues only if package missing
+    if (/Cannot find package|@pymath/.test(String(err.message))) return;
+    throw err;
   }
 });
 

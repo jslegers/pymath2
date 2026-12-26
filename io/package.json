@@ -2,7 +2,7 @@
   "name": "@pymath/io",
   "version": "2.0.0",
   "type": "module",
-  "description": "Serialization, file I/O and SQLite storage: JSON, NPY, CSV, Arrow, Parquet and SQLite (native node:sqlite or internal pure-JS compatibility engine). Internal hyparquet-based Parquet reader (zero external runtime deps).",
+  "description": "Serialization, file I/O and SQLite storage: JSON, NPY, CSV, Arrow helpers, internalized hyparquet Parquet reader, and SQLite (native node:sqlite or pure-JS compat). Zero external runtime dependencies \u2014 all Parquet/SQLite engines ship inside @pymath/io.",
   "license": "MIT",
   "exports": {
     ".": "./src/index.js",
@@ -22,7 +22,7 @@
   ],
   "scripts": {
     "test": "node scripts/generate-api.mjs && node --test tests/unit/*.test.js tests/contract/*.test.js",
-    "test:coverage": "node scripts/generate-api.mjs && node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.js\" --test-coverage-exclude=\"src/parquet/hy/**\" --test-coverage-lines=61 --test-coverage-branches=55 --test-coverage-functions=67 tests/unit/*.test.js tests/contract/*.test.js",
+    "test:coverage": "node scripts/generate-api.mjs && node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.js\" --test-coverage-lines=61 --test-coverage-branches=55 --test-coverage-functions=67 tests/unit/*.test.js tests/contract/*.test.js",
     "check": "node scripts/check-syntax.mjs && node scripts/check-dead-code.mjs --dir .",
     "docs": "node scripts/generate-api.mjs",
     "api:update": "UPDATE_API_SNAPSHOT=1 node --test tests/contract/api.test.js && node scripts/generate-api.mjs",
@@ -32,23 +32,9 @@
     "pretest": "node scripts/generate-api.mjs",
     "dead-code": "node scripts/check-dead-code.mjs --dir ."
   },
-  "dependencies": {
-    "@pymath/numpy": "^2.0.0",
-    "@pymath/pandas": "^2.0.0"
-  },
-  "peerDependencies": {
-    "apache-arrow": "*",
-    "parquetjs-lite": "*"
-  },
-  "peerDependenciesMeta": {
-    "apache-arrow": {
-      "optional": true
-    },
-    "parquetjs-lite": {
-      "optional": true
-    }
-  },
+  "dependencies": {},
   "engines": {
     "node": ">=18"
-  }
+  },
+  "devDependencies": {}
 }

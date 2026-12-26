@@ -100,3 +100,8 @@ const page = await fetchRows(df, {
 ```
 
 Pass `df` into the React `<HighTable data={df} />` component from the `hightable` package when building a UI.
+
+
+## Dependencies
+
+`@pymath/io` has **no external runtime npm dependencies**. Parquet support is the internalized hyparquet engine under `src/parquet/hy` (MIT). SQLite uses `node:sqlite` when available, otherwise the pure-JS compat engine. Optional workspace packages (`@pymath/numpy`, `@pymath/pandas`) are used only when present in the monorepo for DataFrame/ndarray interop.

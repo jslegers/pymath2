@@ -42,3 +42,24 @@ assert.ok(z);
 
 - [Testing](docs/TESTING.md)
 - [Contributing](CONTRIBUTING.md), [security](SECURITY.md), [changelog](CHANGELOG.md)
+
+
+## zarrita-inspired features
+
+Zero-dependency APIs aligned with [zarrita.js](https://github.com/manzt/zarrita.js):
+
+| Feature | API |
+| --- | --- |
+| Stores | `MemoryStore`, `MapStore`, `FetchStore` |
+| Hierarchy | `Group`, `createGroup`, `open(..., { kind: 'group' })` |
+| Region IO | `slice`, `get(arr, selection)`, `set(arr, selection, value)` |
+| Unified open | `open(store, { kind, path })`, `openAsync` for HTTP |
+
+```js
+import { create, get, set, slice, createGroup } from '@pymath/zarr';
+
+const z = create([8, 8], { chunks: [4, 4] });
+z.fromArray(Float64Array.from({ length: 64 }, (_, i) => i));
+const block = get(z, [slice(0, 4), slice(0, 4)]);
+set(z, [0, null], 0);
+```

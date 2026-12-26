@@ -2,18 +2,30 @@
  "@pymath/zarr": [
   "Base64Codec",
   "DeltaFilter",
+  "FetchStore",
+  "Group",
   "JsonCodec",
+  "MapStore",
   "MemoryStore",
   "RawCodec",
   "ZarrArray",
   "ZlibCodec",
   "codecs",
   "create",
+  "createGroup",
   "decodePipeline",
   "encodePipeline",
+  "get",
   "getCodec",
+  "normalizeAxis",
+  "open",
+  "openAsync",
   "open_array",
+  "ops",
   "registerCodec",
+  "resolveSelection",
+  "set",
+  "slice",
   "zarr"
  ],
  "@pymath/zarr/zarr": [
@@ -36,5 +48,14 @@
   "encodePipeline",
   "getCodec",
   "registerCodec"
+ ],
+ "@pymath/zarr/zarr-ops": [
+  "default",
+  "get",
+  "normalizeAxis",
+  "ops",
+  "resolveSelection",
+  "set",
+  "slice"
  ]
 }

@@ -103,3 +103,16 @@ assert.equal(ups.hemisphere, 'N');
 - [geometry](docs/guides/geometry.md), carried over from pymath 1.x.
 - [Testing](docs/TESTING.md)
 - [Contributing](CONTRIBUTING.md), [security](SECURITY.md), [changelog](CHANGELOG.md)
+
+### Packaging the SQLite runtime
+
+`sql.js` is a production dependency and is listed in `bundledDependencies`. This makes
+npm include both `sql.js` and its `dist/sql-wasm.wasm` runtime when the geometry
+package is packed/published, rather than requiring consumers to add `sql.js`
+separately. The workspace lockfile pins the dependency to 1.13.0. For a fresh
+source checkout, run `npm ci` to materialize dependencies before running tests.
+
+Run `npm run verify:sqljs-bundle` to verify that the JavaScript loader and WASM
+binary are installed and that the package is configured to ship them. GeoPackage
+operations report `PYMATH_SQLJS_UNAVAILABLE` with installation guidance if the
+runtime is missing; Shapefile operations remain independent of SQLite.

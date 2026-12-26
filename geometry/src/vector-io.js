@@ -92,10 +92,30 @@ function parseGpkgGeom(bytes) {
   return parseWkb(bytes, offset).geometry;
 }
 async function initSqlJs() {
-  const mod = await import('sql.js');
+  let mod;
+  try {
+    mod = await import('sql.js');
+  } catch (cause) {
+    const error = new Error(
+      'GeoPackage support requires the bundled sql.js runtime. Install the project from its lockfile ' +
+      '(npm ci) or use the published @pymath/geometry package, which includes sql.js. ' +
+      'Shapefile I/O does not require this dependency.',
+      { cause },
+    );
+    error.code = 'PYMATH_SQLJS_UNAVAILABLE';
+    throw error;
+  }
   const init = mod.default ?? mod;
-  const entry = import.meta.resolve('sql.js');
-  return init({ locateFile: file => { const url = new URL(file, entry); return isNode ? decodeURIComponent(url.pathname) : url.href; } });
+  let entry;
+  try {
+    entry = import.meta.resolve('sql.js');
+  } catch (cause) {
+    throw new Error('sql.js was loaded, but its runtime location could not be resolved for the SQLite WebAssembly file.', { cause });
+  }
+  return init({ locateFile: file => {
+    const url = new URL(file, entry);
+    return isNode ? decodeURIComponent(url.pathname) : url.href;
+  } });
 }
 function quote(s) { return `"${String(s).replaceAll('"','""')}"`; }
 function geometryType(features) { return features.find(f => f.geometry)?.geometry.type ?? 'GEOMETRY'; }

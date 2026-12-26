@@ -288,3 +288,16 @@ test('compat: insert with named columns and null literal', async () => {
     assert.deepEqual(db.exec('SELECT a, b FROM t')[0].values, [['x', null]]);
   });
 });
+
+test('compat: SELECT string literal AS alias (GeoPackage listVectorLayers shape)', async () => {
+  await withDb({ backend: 'compat' }, async db => {
+    db.run('CREATE TABLE gpkg_contents (table_name TEXT NOT NULL PRIMARY KEY, data_type TEXT NOT NULL, srs_id INTEGER)');
+    db.run('INSERT INTO gpkg_contents VALUES (?, ?, ?)', ['cities', 'features', 4326]);
+    db.run('INSERT INTO gpkg_contents VALUES (?, ?, ?)', ['basemap', 'tiles', 4326]);
+    const rows = db.exec(
+      "SELECT table_name, 'GPKG' AS driver FROM gpkg_contents WHERE data_type='features' ORDER BY table_name",
+    )[0];
+    assert.deepEqual(rows.columns, ['table_name', 'driver']);
+    assert.deepEqual(rows.values, [['cities', 'GPKG']]);
+  });
+});

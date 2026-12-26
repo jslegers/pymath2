@@ -110,6 +110,65 @@ function parseSelect(sql) {
   return { selectList, table, where, order };
 }
 
+
+function parseSelectList(selectList, tableColumns) {
+  // Supports: *, col, "col", col AS alias, 'literal' AS alias, 'literal'
+  if (selectList === '*') {
+    return {
+      colNames: tableColumns.map(c => c.name),
+      project: (row) => row.slice(),
+    };
+  }
+  const parts = [];
+  let buf = '';
+  let inSingle = false;
+  let inDouble = false;
+  for (let i = 0; i < selectList.length; i++) {
+    const ch = selectList[i];
+    if (ch === "'" && !inDouble) {
+      inSingle = !inSingle;
+      buf += ch;
+      continue;
+    }
+    if (ch === '"' && !inSingle) {
+      inDouble = !inDouble;
+      buf += ch;
+      continue;
+    }
+    if (ch === ',' && !inSingle && !inDouble) {
+      parts.push(buf.trim());
+      buf = '';
+      continue;
+    }
+    buf += ch;
+  }
+  if (buf.trim()) parts.push(buf.trim());
+
+  const specs = parts.map(part => {
+    const asMatch = part.match(/^(.*?)\s+AS\s+(?:"([^"]+)"|([A-Za-z_][\w$]*))$/i);
+    let expr = part;
+    let alias = null;
+    if (asMatch) {
+      expr = asMatch[1].trim();
+      alias = asMatch[2] ?? asMatch[3];
+    }
+    const lit = expr.match(/^'(.*)'$/);
+    if (lit) {
+      const value = lit[1].replace(/''/g, "'");
+      return { kind: 'literal', value, name: alias ?? value };
+    }
+    const colName = expr.replace(/^"|"$/g, '');
+    const idx = tableColumns.findIndex(c => c.name === colName);
+    if (idx < 0) throw new Error(`no such column: ${colName}`);
+    return { kind: 'column', index: idx, name: alias ?? colName };
+  });
+
+  return {
+    colNames: specs.map(s => s.name),
+    project: (row) => specs.map(s => (s.kind === 'literal' ? s.value : row[s.index])),
+  };
+}
+
 function affinity(type) {
   const t = (type || 'TEXT').toUpperCase();
   if (t.includes('INT')) return 'integer';
@@ -331,39 +390,32 @@ function execOne(state, sql, params = []) {
     const sel = parseSelect(s);
     const table = state.tables[sel.table];
     if (!table) throw new Error(`no such table: ${sel.table}`);
-    let colIndices;
-    let colNames;
-    if (sel.selectList === '*') {
-      colIndices = table.columns.map((_, i) => i);
-      colNames = table.columns.map(c => c.name);
-    } else {
-      colNames = sel.selectList.split(',').map(c => c.trim().replace(/^"|"$/g, ''));
-      colIndices = colNames.map(n => {
-        const i = table.columns.findIndex(c => c.name === n);
-        if (i < 0) throw new Error(`no such column: ${n}`);
-        return i;
-      });
-    }
+    const { colNames, project } = parseSelectList(sel.selectList, table.columns);
     const values = [];
     for (const row of table.rows) {
       const { ok } = matchWhere(row, table.columns, sel.where, params, 0);
       if (!ok) continue;
-      values.push(colIndices.map(i => row[i]));
+      values.push(project(row));
     }
     if (sel.order) {
       const orderCol = sel.order.replace(/^"|"$/g, '').split(/\s+/)[0];
-      const oi = table.columns.findIndex(c => c.name === orderCol);
-      if (oi >= 0) {
-        const outIdx = colIndices.indexOf(oi);
-        if (outIdx >= 0) {
-          values.sort((a, b) => {
-            const x = a[outIdx], y = b[outIdx];
-            if (x == null && y == null) return 0;
-            if (x == null) return -1;
-            if (y == null) return 1;
-            return x < y ? -1 : x > y ? 1 : 0;
-          });
+      // Sort by projected column name when possible, else by table column
+      let outIdx = colNames.indexOf(orderCol);
+      if (outIdx < 0) {
+        const oi = table.columns.findIndex(c => c.name === orderCol);
+        if (oi >= 0) {
+          // map table col to projection if present as a column spec
+          outIdx = colNames.indexOf(table.columns[oi].name);
         }
+      }
+      if (outIdx >= 0) {
+        values.sort((a, b) => {
+          const x = a[outIdx], y = b[outIdx];
+          if (x == null && y == null) return 0;
+          if (x == null) return -1;
+          if (y == null) return 1;
+          return x < y ? -1 : x > y ? 1 : 0;
+        });
       }
     }
     return [{ columns: colNames, values }];

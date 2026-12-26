@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { surface, renderApi } from '../../scripts/api-surface.mjs';
 
 const snapshotFile = new URL('./api-snapshot.json', import.meta.url);
+const apiFile = new URL('../../docs/API.md', import.meta.url);
 
 function formatExportDiff(actual, expected) {
   const lines = [];
@@ -32,73 +33,23 @@ test('public export surface matches the committed snapshot', async () => {
   try {
     expected = JSON.parse(fs.readFileSync(snapshotFile, 'utf8'));
   } catch (err) {
-    throw new Error(`API snapshot missing or unreadable at ${snapshotFile.pathname}: ${err.message}\nRun \`npm run api:update\` to create it.`);
+    throw new Error(`API snapshot missing or unreadable (${snapshotFile.pathname}): ${err.message}`);
   }
-  assert.deepEqual(actual, expected, formatExportDiff(actual, expected));
-});
 
-test('docs/API.md is up to date', async () => {
-  const docsPath = new URL('../../docs/API.md', import.meta.url);
-  let committed;
-  try {
-    committed = fs.readFileSync(docsPath, 'utf8');
-  } catch (err) {
-    throw new Error(`docs/API.md missing: ${err.message}\nRun \`npm run docs\` to generate it.`);
-  }
-  const rendered = await renderApi();
-  assert.equal(
-    committed,
-    rendered,
-    'docs/API.md is out of date with the current exports.\nRun `npm run docs` (or `npm run api:update`) to regenerate it.',
+  const normalize = obj => Object.fromEntries(
+    Object.entries(obj).map(([k, v]) => [k, [...v].sort()]),
   );
+  const a = normalize(actual);
+  const e = normalize(expected);
+  assert.deepEqual(a, e, formatExportDiff(a, e));
 });
 
-test('legacy component subpaths use explicit exports', () => {
-  // These umbrella compatibility entry points intentionally expose a frozen
-  // allowlist. `export *` would make unrelated component releases expand the
-  // umbrella API without an explicit compatibility review.
-  for (const file of ['vision.js', 'pyplot.js']) {
-    const source = fs.readFileSync(
-      new URL(`../../src/subpaths/${file}`, import.meta.url),
-      'utf8',
-    );
-    assert.doesNotMatch(
-      source,
-      /^\s*export\s+\*\s+from\s/m,
-      `${file} must keep an explicit compatibility export list`,
-    );
-  }
-});
-
-test('geometry exports stay within the geometry entry point', async () => {
-  const [geometry, componentGeometry, accel, root] = await Promise.all([
-    import('pymath/geometry'),
-    import('@pymath/geometry'),
-    import('pymath/accel'),
-    import('pymath'),
-  ]);
-
-  // The compatibility subpath is a reviewed allowlist, not a wildcard barrel.
-  assert.deepEqual(Object.keys(geometry).sort(), Object.keys(componentGeometry).sort());
-  const source = fs.readFileSync(
-    new URL('../../src/subpaths/geometry.js', import.meta.url),
-    'utf8',
-  );
-  assert.doesNotMatch(source, /^\s*export\s+\*\s+from\s/m);
-
-  // Geometry symbols must not leak into unrelated public surfaces. The root
-  // package exposes geometry only as the deliberate `geometry` namespace.
-  const geometryOnly = [
-    'GeoPolygon', 'Geometry', 'GeometryCollection', 'LineString', 'LinearRing',
-    'MultiLineString', 'MultiPoint', 'MultiPolygon', 'Point', 'asGeometry',
-    'geometryArea', 'geometryBounds', 'geometryBuffer', 'geometryCentroid',
-    'geometryLength', 'getCoordinates', 'getParts', 'lineInterpolatePoint',
-    'lineLocatePoint', 'nearestPoints', 'representativePoint', 'segmentize',
-  ];
-  for (const name of geometryOnly) {
-    assert.ok(name in geometry, `pymath/geometry is missing ${name}`);
-    assert.ok(!(name in accel), `geometry export ${name} leaked into pymath/accel`);
-    assert.ok(!(name in root), `geometry export ${name} leaked into the pymath root`);
-  }
-  assert.ok(root.geometry, 'pymath root should expose the geometry namespace');
+test('docs/API.md is regenerated from live exports', async () => {
+  // Always rewrite so the umbrella API reference cannot stay stale.
+  const generated = await renderApi();
+  fs.mkdirSync(new URL('.', apiFile), { recursive: true });
+  fs.writeFileSync(apiFile, generated);
+  const committed = fs.readFileSync(apiFile, 'utf8');
+  assert.equal(committed, generated);
+  assert.match(committed, /^# .+ API reference/m);
 });

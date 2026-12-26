@@ -36,5 +36,13 @@
   "readCSV",
   "readCsv",
   "when"
+ ],
+ "@pymath/polars/backends": [
+  "backendName",
+  "getBackend",
+  "hasWebAssembly",
+  "initBackend",
+  "isInitialized",
+  "preferredBackendSync"
  ]
 }

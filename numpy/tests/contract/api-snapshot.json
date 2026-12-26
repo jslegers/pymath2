@@ -315,11 +315,9 @@
   "full",
   "full_like",
   "geomspace",
-  "getNumpyBackend",
   "gradient",
   "greater",
   "greater_equal",
-  "hasWebAssembly",
   "heaviside",
   "histogram",
   "hsplit",
@@ -328,7 +326,6 @@
   "identity",
   "imag",
   "in1d",
-  "initNumpy",
   "inner",
   "intersect1d",
   "isclose",
@@ -389,7 +386,6 @@
   "polyfit",
   "polyval",
   "power",
-  "preferredBackendSync",
   "prod",
   "ptp",
   "quantile",
@@ -445,42 +441,34 @@
  ],
  "@pymath/numpy/advanced": [
   "MaskedArray",
-  "getNumpyBackend",
-  "hasWebAssembly",
-  "initNumpy",
   "linalg",
   "maskedArray",
-  "preferredBackendSync",
   "put",
   "take"
  ],
  "@pymath/numpy/matrix": [
-  "Matrix",
-  "getNumpyBackend",
-  "hasWebAssembly",
-  "initNumpy",
-  "preferredBackendSync"
+  "Matrix"
  ],
  "@pymath/numpy/fft": [
   "fft",
   "fft2",
   "fftfreq",
-  "getNumpyBackend",
-  "hasWebAssembly",
   "ifft",
-  "initNumpy",
   "irfft",
   "periodogram",
-  "preferredBackendSync",
   "rfft"
  ],
  "@pymath/numpy/blocked-factorization": [
   "blockedCholesky",
   "blockedLU",
-  "blockedQR",
-  "getNumpyBackend",
+  "blockedQR"
+ ],
+ "@pymath/numpy/backends": [
+  "backendName",
+  "getBackend",
   "hasWebAssembly",
-  "initNumpy",
+  "initBackend",
+  "isInitialized",
   "preferredBackendSync"
  ]
 }

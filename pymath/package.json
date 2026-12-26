@@ -59,14 +59,15 @@
     "docs"
   ],
   "scripts": {
-    "test": "node --test tests/integration/*.test.js tests/contract/*.test.js",
+    "test": "node scripts/generate-api.mjs && node --test tests/integration/*.test.js tests/contract/*.test.js",
     "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.js\" tests/integration/*.test.js tests/contract/*.test.js",
     "check": "node scripts/check-syntax.mjs",
     "docs": "node scripts/generate-api.mjs",
     "api:update": "node scripts/update-api.mjs",
     "test:browser": "node scripts/generate-import-map.mjs && playwright test",
     "bench": "node benchmarks/run.js",
-    "test:differential": "node scripts/differential-check.js"
+    "test:differential": "node scripts/differential-check.js",
+    "pretest": "node scripts/generate-api.mjs"
   },
   "dependencies": {
     "@pymath/accel": "^2.0.0",

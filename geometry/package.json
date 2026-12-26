@@ -21,7 +21,9 @@
     "./shapely": "./src/shapely.js",
     "./spatial": "./src/spatial.js",
     "./temporal": "./src/temporal.js",
-    "./geodataframe": "./src/geodataframe.js"
+    "./geodataframe": "./src/geodataframe.js",
+    "./engine": "./src/engine/index.js",
+    "./operations": "./src/operations.js"
   },
   "files": [
     "src",
@@ -39,6 +41,7 @@
   },
   "dependencies": {
     "sql.js": "^1.13.0",
-    "@pymath/pandas": "^2.0.0"
+    "@pymath/pandas": "^2.0.0",
+    "@pymath/storage": "^2.0.0"
   }
 }

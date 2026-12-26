@@ -6,7 +6,8 @@
   "license": "MIT",
   "exports": {
     ".": "./src/index.js",
-    "./storage": "./src/storage.js"
+    "./storage": "./src/storage.js",
+    "./columnar": "./src/columnar.js"
   },
   "files": [
     "src",

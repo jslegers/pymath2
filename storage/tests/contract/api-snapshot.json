@@ -4,15 +4,18 @@
   "DTYPE_BYTES",
   "DTYPE_NAMES",
   "SharedStorage",
+  "aggregateColumn",
   "createSharedColumnView",
   "dtypeConstructor",
+  "groupCodes",
   "hydrateColumnViewFromTransfer",
   "hydrateSharedStorageFromTransfer",
   "isTypedArrayDtype",
   "normalizeDtype",
   "promoteDtypes",
   "serializeColumnViewForTransfer",
-  "serializeSharedStorageForTransfer"
+  "serializeSharedStorageForTransfer",
+  "takeColumn"
  ],
  "@pymath/storage/storage": [
   "DTYPES",
@@ -28,5 +31,10 @@
   "promoteDtypes",
   "serializeColumnViewForTransfer",
   "serializeSharedStorageForTransfer"
+ ],
+ "@pymath/storage/columnar": [
+  "aggregateColumn",
+  "groupCodes",
+  "takeColumn"
  ]
 }

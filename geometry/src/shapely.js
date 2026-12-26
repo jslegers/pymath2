@@ -7,6 +7,8 @@
  */
 import { pointInRing, pointOnSegment, segmentIntersection } from './topology.js';
 import { isConvex } from './polygon.js';
+import { GeometryColumn } from './engine/column.js';
+import { relatePredicate } from './engine/relate.js';
 
 const TYPES = new Set(['Point','MultiPoint','LineString','LinearRing','MultiLineString','Polygon','MultiPolygon','GeometryCollection']);
 const xy = (p) => {
@@ -114,10 +116,17 @@ function polygonRings(g){g=asGeometry(g);if(g.type==='Polygon')return [g.coordin
 function pointInPolygon(p,poly,boundary=true){const rings=poly.coordinates;const outer=pointInRing(p,rings[0]);if(outer<0)return false;if(outer===0)return boundary;for(let i=1;i<rings.length;i++){const h=pointInRing(p,rings[i]);if(h===0)return boundary;if(h>0)return false;}return true;}
 function pointOnGeometry(p,g){g=asGeometry(g);if(g.type==='Point')return Math.hypot(p[0]-g.coordinates[0],p[1]-g.coordinates[1])<1e-10;if(g.type==='MultiPoint')return g.coordinates.some(q=>pointOnGeometry(p,new Point(q)));if(g.type==='Polygon')return pointInPolygon(p,g,true);if(g.type==='MultiPolygon')return g.coordinates.some(poly=>pointInPolygon(p,new Polygon(poly),true));if(g.type==='GeometryCollection')return g.geometries.some(x=>pointOnGeometry(p,x));return lineSegments(g).some(([a,b])=>pointOnSegment(p,a,b,1e-10));}
 function segmentsIntersect(a,b){return segmentIntersection(a[0],a[1],b[0],b[1])!==null;}
-export function intersects(a,b){a=asGeometry(a);b=asGeometry(b);const pa=pointCoords(a),pb=pointCoords(b);if(pa.some(p=>pointOnGeometry(p,b))||pb.some(p=>pointOnGeometry(p,a)))return true;const sa=lineSegments(a),sb=lineSegments(b);if(sa.some(x=>sb.some(y=>segmentsIntersect(x,y))))return true;const ra=polygonRings(a),rb=polygonRings(b);if(ra.length&&allCoords(b).length&&pointInPolygon(allCoords(b)[0],new Polygon(ra[0])))return true;if(rb.length&&allCoords(a).length&&pointInPolygon(allCoords(a)[0],new Polygon(rb[0])))return true;return false;}
+/** Exact engine answer for point/polygon operands; undefined when the legacy path applies. */
+function engine(name,a,b){
+  const areal=g=>g.type==='Polygon'||g.type==='MultiPolygon',puntal=g=>g.type==='Point'||g.type==='MultiPoint';
+  if(!(areal(a)&&(areal(b)||puntal(b)))&&!(areal(b)&&puntal(a)))return undefined;
+  return relatePredicate(name,GeometryColumn.from([a]),0,GeometryColumn.from([b]),0);
+}
+export function intersects(a,b){a=asGeometry(a);b=asGeometry(b);const exact=engine('intersects',a,b);if(exact!==undefined)return exact;const pa=pointCoords(a),pb=pointCoords(b);if(pa.some(p=>pointOnGeometry(p,b))||pb.some(p=>pointOnGeometry(p,a)))return true;const sa=lineSegments(a),sb=lineSegments(b);if(sa.some(x=>sb.some(y=>segmentsIntersect(x,y))))return true;const ra=polygonRings(a),rb=polygonRings(b);if(ra.length&&allCoords(b).length&&pointInPolygon(allCoords(b)[0],new Polygon(ra[0])))return true;if(rb.length&&allCoords(a).length&&pointInPolygon(allCoords(a)[0],new Polygon(rb[0])))return true;return false;}
 export function disjoint(a,b){return !intersects(a,b);}
 export function contains(a,b){
-  a=asGeometry(a);b=asGeometry(b);const pts=allCoords(b);if(!pts.length)return false;
+  a=asGeometry(a);b=asGeometry(b);const exact=engine('contains',a,b);if(exact!==undefined)return exact;
+  const pts=allCoords(b);if(!pts.length)return false;
   const same=(p,q)=>p[0]===q[0]&&p[1]===q[1];
   if(a.type==='Point')return b.type==='Point'&&same(a.coordinates,b.coordinates);
   if(a.type==='MultiPoint')return (b.type==='Point'||b.type==='MultiPoint')&&pts.every(p=>a.coordinates.some(q=>same(p,q)));
@@ -132,8 +141,8 @@ export function contains(a,b){
   return false;
 }
 export function within(a,b){return contains(b,a);}
-export function covers(a,b){a=asGeometry(a);b=asGeometry(b);const pts=allCoords(b);if(!pts.length)return false;if(a.type==='Polygon')return pts.every(p=>pointInPolygon(p,a,true));if(a.type==='MultiPolygon')return pts.every(p=>a.coordinates.some(poly=>pointInPolygon(p,new Polygon(poly),true)));return contains(a,b)||intersects(a,b)&&pts.every(p=>pointOnGeometry(p,a));}
-export function touches(a,b){return intersects(a,b)&&!contains(a,b)&&!contains(b,a);}
+export function covers(a,b){a=asGeometry(a);b=asGeometry(b);const exact=engine('covers',a,b);if(exact!==undefined)return exact;const pts=allCoords(b);if(!pts.length)return false;if(a.type==='Polygon')return pts.every(p=>pointInPolygon(p,a,true));if(a.type==='MultiPolygon')return pts.every(p=>a.coordinates.some(poly=>pointInPolygon(p,new Polygon(poly),true)));return contains(a,b)||intersects(a,b)&&pts.every(p=>pointOnGeometry(p,a));}
+export function touches(a,b){a=asGeometry(a);b=asGeometry(b);const exact=engine('touches',a,b);if(exact!==undefined)return exact;return intersects(a,b)&&!contains(a,b)&&!contains(b,a);}
 function pointSegmentDistance(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],d=dx*dx+dy*dy;if(!d)return Math.hypot(p[0]-a[0],p[1]-a[1]);const t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/d));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);}
 export function distance(a,b){a=asGeometry(a);b=asGeometry(b);if(intersects(a,b))return 0;let best=Infinity;const ac=allCoords(a),bc=allCoords(b),as=lineSegments(a),bs=lineSegments(b);for(const p of ac){for(const [x,y] of bs)best=Math.min(best,pointSegmentDistance(p,x,y));for(const q of bc)best=Math.min(best,Math.hypot(p[0]-q[0],p[1]-q[1]));}for(const p of bc)for(const [x,y] of as)best=Math.min(best,pointSegmentDistance(p,x,y));return Number.isFinite(best)?best:0;}
 export function equalsExact(a,b,tolerance=0){a=asGeometry(a).toJSON();b=asGeometry(b).toJSON();const eq=(x,y)=>Array.isArray(x)&&Array.isArray(y)?x.length===y.length&&x.every((v,i)=>eq(v,y[i])):x&&y&&typeof x==='object'&&typeof y==='object'?Object.keys(x).length===Object.keys(y).length&&Object.keys(x).every(k=>eq(x[k],y[k])):typeof x==='number'&&typeof y==='number'?Math.abs(x-y)<=tolerance:x===y;return eq(a,b);}

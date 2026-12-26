@@ -154,3 +154,20 @@ currently support EPSG:4326 and EPSG:3857 only. `clip()` currently selects by th
 mask geometry's bounding box; it does not calculate exact polygon intersections.
 `dissolve()` groups features into GeometryCollections rather than computing a
 boundary union.
+
+## Overlay engine
+
+Planar polygon overlay, predicates and spatial joins on shared columnar storage.
+
+```js
+import { GeometryColumn, spatialJoin, union } from '@pymath/geometry';
+
+const square = (x, y, s) => ({ type: 'Polygon', coordinates: [[[x, y], [x + s, y], [x + s, y + s], [x, y + s], [x, y]]] });
+const zones = GeometryColumn.from([square(0, 0, 4), square(2, 2, 4)]);
+const points = GeometryColumn.from([{ type: 'Point', coordinates: [3, 3] }]);
+const pairs = spatialJoin(points, zones, { predicate: 'within' });
+if (pairs.right.toArray().join() !== '0,1') throw new Error('unexpected join');
+if (union(square(0, 0, 4), square(2, 2, 4)).type !== 'Polygon') throw new Error('unexpected union');
+```
+
+Coordinates are planar XY (Z is dropped) and are snapped to a binary grid of about 1/2^44 of the largest coordinate; pass `gridSize` to choose it. Overlays return areas only, not shared edges or points. Line geometries support `intersects`, and points against lines; other line predicates and line clipping are not implemented.

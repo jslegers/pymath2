@@ -14,7 +14,7 @@ import {
   encodeDataFrameJSON,
   decodeDataFrameJSON,
 } from "./serialization.js";
-import { decompress, detectCompression } from "./compression.js";
+import { compress, decompress, detectCompression } from "./compression.js";
 
 /**
  * Read text from a File/Blob, string, or ArrayBuffer/TypedArray.
@@ -63,17 +63,28 @@ export function downloadBlob(data, filename, { mimeType = "application/octet-str
   return blob;
 }
 
+/** Hand text or bytes to the caller (and optionally download), compressing when asked. */
+function emit(data, filename, mimeType, { compression = null, ...options } = {}) {
+  if (compression !== null) {
+    data = compress(typeof data === "string" ? new TextEncoder().encode(data) : data, compression, options);
+    mimeType = "application/octet-stream";
+  }
+  if (filename) downloadBlob(data, filename, { mimeType });
+  return data;
+}
+
 /** Python json.load()-style reader for plain JSON, pymath arrays, or DataFrames. */
 export async function loadJSON(source, options) {
   const text = await readText(source, options);
   return JSON.parse(text);
 }
 
-/** Python json.dump()-style serializer (returns string; optionally triggers browser download). */
-export function dumpJSON(value, { space = 2, filename = null } = {}) {
-  const text = JSON.stringify(value, null, space);
-  if (filename) downloadBlob(text, filename, { mimeType: "application/json" });
-  return text;
+/**
+ * Python json.dump()-style serializer (returns string; optionally triggers browser download).
+ * Like the other savers, it returns compressed bytes when `compression` is "gzip", "zlib" or "deflate".
+ */
+export function dumpJSON(value, { space = 2, filename = null, ...compressing } = {}) {
+  return emit(JSON.stringify(value, null, space), filename, "application/json", compressing);
 }
 
 /** Python numpy.load()-style reader for .npy byte buffers or File/Blob objects. */
@@ -83,10 +94,8 @@ export async function loadNPY(source, { compression = "auto", outputLength } = {
 }
 
 /** Python numpy.save()-style encoder for .npy v1 byte buffers. */
-export function saveNPY(arr, { filename = null } = {}) {
-  const bytes = encodeNPY(asarray(arr));
-  if (filename) downloadBlob(bytes, filename, { mimeType: "application/octet-stream" });
-  return bytes;
+export function saveNPY(arr, { filename = null, ...compressing } = {}) {
+  return emit(encodeNPY(asarray(arr)), filename, "application/octet-stream", compressing);
 }
 
 /** Python pandas.read_csv()-style reader from string, File/Blob, or bytes. */
@@ -96,31 +105,25 @@ export async function loadCSV(source, { compression, outputLength, ...options } 
 }
 
 /** Python DataFrame.to_csv()-style serializer. */
-export function saveCSV(df, { filename = null, ...options } = {}) {
+export function saveCSV(df, { filename = null, compression, level, ...options } = {}) {
   if (!(df instanceof DataFrame)) df = new DataFrame(df);
-  const text = df.toCSV(options);
-  if (filename) downloadBlob(text, filename, { mimeType: "text/csv" });
-  return text;
+  return emit(df.toCSV(options), filename, "text/csv", { compression, level });
 }
 
 export async function loadArrayJSON(source, options) {
   return decodeArrayJSON(await readText(source, options));
 }
 
-export function saveArrayJSON(arr, { filename = null } = {}) {
-  const text = encodeArrayJSON(arr);
-  if (filename) downloadBlob(text, filename, { mimeType: "application/json" });
-  return text;
+export function saveArrayJSON(arr, { filename = null, ...compressing } = {}) {
+  return emit(encodeArrayJSON(arr), filename, "application/json", compressing);
 }
 
 export async function loadDataFrameJSON(source, options) {
   return decodeDataFrameJSON(await readText(source, options));
 }
 
-export function saveDataFrameJSON(df, { filename = null, orient = "records" } = {}) {
-  const text = encodeDataFrameJSON(df, { orient });
-  if (filename) downloadBlob(text, filename, { mimeType: "application/json" });
-  return text;
+export function saveDataFrameJSON(df, { filename = null, orient = "records", ...compressing } = {}) {
+  return emit(encodeDataFrameJSON(df, { orient }), filename, "application/json", compressing);
 }
 
 export const files = Object.freeze({

@@ -12,7 +12,7 @@ import {
   encodeDataFrameJSON,
   decodeDataFrameJSON,
 } from "../serialization.js";
-import { decompress, detectCompression } from "../compression.js";
+import { compress, decompress, detectCompression } from "../compression.js";
 
 async function ensureParent(filePath) {
   await mkdir(dirname(filePath), { recursive: true });
@@ -24,9 +24,9 @@ export async function readTextFile(filePath, { encoding = "utf-8", compression =
   return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString(encoding);
 }
 
-export async function writeTextFile(filePath, text, { encoding = "utf-8" } = {}) {
-  await ensureParent(filePath);
-  await writeFile(filePath, String(text), { encoding });
+/** Writers compress when `compression` is "gzip", "zlib" or "deflate"; `level` is 0-9. */
+export async function writeTextFile(filePath, text, { encoding = "utf-8", ...compressing } = {}) {
+  await writeBytesFile(filePath, Buffer.from(String(text), encoding), compressing);
 }
 
 /** Bytes are returned as stored unless `compression` is "auto" or a codec name. */
@@ -36,48 +36,50 @@ export async function readBytesFile(filePath, { compression = null, outputLength
   return compression === null ? bytes : decompress(bytes, compression, { outputLength });
 }
 
-export async function writeBytesFile(filePath, bytes) {
+export async function writeBytesFile(filePath, bytes, { compression = null, ...options } = {}) {
+  const data = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  const out = compression === null ? data : compress(data, compression, options);
   await ensureParent(filePath);
-  await writeFile(filePath, bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes));
+  await writeFile(filePath, out);
 }
 
 export async function loadJSONFile(filePath, options) {
   return JSON.parse(await readTextFile(filePath, options));
 }
 
-export async function saveJSONFile(filePath, value, { space = 2 } = {}) {
-  await writeTextFile(filePath, JSON.stringify(value, null, space));
+export async function saveJSONFile(filePath, value, { space = 2, ...compressing } = {}) {
+  await writeTextFile(filePath, JSON.stringify(value, null, space), compressing);
 }
 
 export async function loadNPYFile(filePath, { compression = "auto", outputLength } = {}) {
   return decodeNPY(await readBytesFile(filePath, { compression, outputLength }));
 }
 
-export async function saveNPYFile(filePath, arr) {
-  await writeBytesFile(filePath, encodeNPY(asarray(arr)));
+export async function saveNPYFile(filePath, arr, options) {
+  await writeBytesFile(filePath, encodeNPY(asarray(arr)), options);
 }
 
 export async function loadCSVFile(filePath, { compression, outputLength, ...options } = {}) {
   return readCSV(await readTextFile(filePath, { compression, outputLength }), options);
 }
 
-export async function saveCSVFile(filePath, df, options = {}) {
+export async function saveCSVFile(filePath, df, { compression, level, ...options } = {}) {
   if (!(df instanceof DataFrame)) df = new DataFrame(df);
-  await writeTextFile(filePath, df.toCSV(options));
+  await writeTextFile(filePath, df.toCSV(options), { compression, level });
 }
 
 export async function loadArrayJSONFile(filePath, options) {
   return decodeArrayJSON(await readTextFile(filePath, options));
 }
 
-export async function saveArrayJSONFile(filePath, arr) {
-  await writeTextFile(filePath, encodeArrayJSON(arr));
+export async function saveArrayJSONFile(filePath, arr, options) {
+  await writeTextFile(filePath, encodeArrayJSON(arr), options);
 }
 
 export async function loadDataFrameJSONFile(filePath, options) {
   return decodeDataFrameJSON(await readTextFile(filePath, options));
 }
 
-export async function saveDataFrameJSONFile(filePath, df, options = {}) {
-  await writeTextFile(filePath, encodeDataFrameJSON(df, options));
+export async function saveDataFrameJSONFile(filePath, df, { compression, level, ...options } = {}) {
+  await writeTextFile(filePath, encodeDataFrameJSON(df, options), { compression, level });
 }

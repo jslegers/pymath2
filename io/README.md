@@ -122,9 +122,11 @@ See [docs/SQUIRRELING.md](docs/SQUIRRELING.md). The pure-JS engine is internaliz
 
 ## Compression
 
-The Parquet reader and `@pymath/io/compression` decompress Snappy, Gzip, Brotli, Zstandard, LZ4 and LZ4_RAW,
-the codecs of [hyparquet-compressors](https://github.com/hyparam/hyparquet-compressors). It is decompression
-only, in pure JavaScript with no dependencies. LZO is not supported.
+`@pymath/io/compression` compresses to Gzip, Zlib and raw DEFLATE, and decompresses those plus Snappy,
+Brotli, Zstandard, LZ4 and LZ4_RAW (the codecs of
+[hyparquet-compressors](https://github.com/hyparam/hyparquet-compressors), also used by the Parquet reader).
+`@pymath/io/fflate` is the complete [fflate](https://github.com/101arrowz/fflate) API, including ZIP archives,
+streaming and worker-based async. Everything is pure JavaScript with no dependencies. LZO is not supported.
 
 ```js
 import assert from 'node:assert/strict';
@@ -148,4 +150,24 @@ The `*File` loaders in `@pymath/io/node` accept the same options.
 `lz4` means the block formats used by Parquet, not the LZ4 *frame* format written by the `lz4` command-line
 tool; framed Snappy (`.sz`) is not supported either. There is no output size limit, so take care with
 untrusted input.
+
+Writing, and ZIP archives:
+
+```js
+import assert from 'node:assert/strict';
+import { compress, decompress } from '@pymath/io/compression';
+import { zipSync, unzipSync, strToU8, strFromU8 } from '@pymath/io/fflate';
+import { saveCSV, loadCSV } from '@pymath/io/files';
+
+const packed = compress(strToU8('hello'), 'zlib', { level: 9 });
+assert.equal(strFromU8(decompress(packed, 'zlib')), 'hello'); // Zlib and DEFLATE must be named
+
+const gz = saveCSV([{ a: 1 }], { compression: 'gzip' });
+assert.equal((await loadCSV(gz)).length, 1);
+
+const archive = zipSync({ 'data/a.txt': strToU8('A') });
+assert.equal(strFromU8(unzipSync(archive)['data/a.txt']), 'A');
+```
+
+The `save*File` writers in `@pymath/io/node` take the same `compression` and `level` options.
 

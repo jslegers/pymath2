@@ -4,6 +4,9 @@
 
 - Parquet reads Gzip (also in browsers), Brotli, Zstandard, LZ4 and LZ4_RAW in addition to Snappy.
 - New `@pymath/io/compression`: `decompress`, `detectCompression`, `compressors`.
+- `compress` writes Gzip, Zlib and DEFLATE; `decompress` also reads Zlib and DEFLATE.
+- New `@pymath/io/fflate`: the complete fflate 0.8.4 API (ZIP, streaming, async).
+- File savers and Node writers take `compression` and `level` options.
 - File loaders take a `compression` option; text and NPY loaders detect Gzip and Zstandard.
 
 ## 2.3.0

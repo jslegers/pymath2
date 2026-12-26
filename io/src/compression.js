@@ -1,9 +1,10 @@
 /**
- * Decompression for the codecs supported by hyparquet-compressors:
- * Snappy, Gzip, Brotli, Zstandard, LZ4 (Hadoop-framed or raw) and LZ4_RAW.
- * Pure JavaScript with no dependencies. There are no compressors here.
+ * Compression to Gzip, Zlib and raw DEFLATE (via fflate), and decompression of those
+ * plus Snappy, Brotli, Zstandard, LZ4 (Hadoop-framed or raw) and LZ4_RAW.
+ * Pure JavaScript with no dependencies.
  */
 import { brotliDecompress, decompressBrotli } from './compression/hy/brotli.js';
+import { gzipSync, inflateSync, unzlibSync, zlibSync, deflateSync } from './compression/hy/fflate.js';
 import { gunzip } from './compression/hy/gzip.js';
 import { decompressLz4, decompressLz4Raw } from './compression/hy/lz4.js';
 import { decompress as decompressZstd } from './compression/hy/zstd.js';
@@ -35,6 +36,38 @@ export const compressors = Object.freeze({
   LZ4_RAW: decompressLz4Raw,
 });
 
+/** Zlib and raw DEFLATE: node:zlib when present (verifies the Zlib checksum), else fflate. */
+function inflateStream(name, input, dictionary) {
+  const zlib = globalThis.process?.getBuiltinModule?.('node:zlib');
+  if (!zlib) return (name === 'ZLIB' ? unzlibSync : inflateSync)(input, { dictionary });
+  const out = (name === 'ZLIB' ? zlib.inflateSync : zlib.inflateRawSync)(input, { dictionary });
+  return new Uint8Array(out.buffer, out.byteOffset, out.byteLength);
+}
+
+const ENCODERS = { GZIP: gzipSync, ZLIB: zlibSync, DEFLATE: deflateSync };
+
+function codecName(codec) {
+  const name = String(codec).toUpperCase();
+  return ALIASES[name] ?? name;
+}
+
+/**
+ * Compress bytes.
+ *
+ * @param {Uint8Array|ArrayBuffer} data
+ * @param {string} [codec] "gzip", "zlib" or "deflate" (raw)
+ * @param {object} [options] passed to fflate: level (0-9), mem, dictionary (zlib and
+ *   deflate), and for gzip mtime and filename
+ * @returns {Uint8Array}
+ */
+export function compress(data, codec = 'gzip', options = {}) {
+  const input = data instanceof ArrayBuffer ? new Uint8Array(data) : data;
+  if (!(input instanceof Uint8Array)) throw new TypeError('compress expects a Uint8Array or ArrayBuffer');
+  const name = codecName(codec);
+  if (!Object.hasOwn(ENCODERS, name)) throw new RangeError(`unsupported compression codec for writing: ${codec}`);
+  return ENCODERS[name](input, options);
+}
+
 const ALIASES = { GZ: 'GZIP', BR: 'BROTLI', ZST: 'ZSTD', ZSTANDARD: 'ZSTD' };
 
 /** Identify Gzip or Zstandard by magic bytes. The other codecs have none. */
@@ -60,24 +93,27 @@ function snappyLength(input) {
  * @param {Uint8Array|ArrayBuffer} data compressed bytes
  * @param {string} [codec] codec name (any case), or "auto" to detect Gzip/Zstandard
  *   and return other input unchanged
- * @param {{ outputLength?: number }} [options] exact uncompressed size; required for LZ4 and LZ4_RAW
+ * @param {{ outputLength?: number, dictionary?: Uint8Array }} [options] outputLength is the exact
+ *   uncompressed size, required for LZ4 and LZ4_RAW; dictionary applies to Zlib and DEFLATE.
+ *   Zlib and DEFLATE are never auto-detected and must be named
  * @returns {Uint8Array}
  */
-export function decompress(data, codec = 'auto', { outputLength } = {}) {
+export function decompress(data, codec = 'auto', { outputLength, dictionary } = {}) {
   const input = data instanceof ArrayBuffer ? new Uint8Array(data) : data;
   if (!(input instanceof Uint8Array)) throw new TypeError('decompress expects a Uint8Array or ArrayBuffer');
-  let name = String(codec).toUpperCase();
-  name = ALIASES[name] ?? name;
+  let name = codecName(codec);
   if (name === 'AUTO') name = detectCompression(input) ?? 'UNCOMPRESSED';
   if (name === 'UNCOMPRESSED') return input;
-  if (!Object.hasOwn(compressors, name)) throw new RangeError(`unsupported compression codec: ${codec}`);
+  const isStream = name === 'ZLIB' || name === 'DEFLATE';
+  if (!isStream && !Object.hasOwn(compressors, name)) throw new RangeError(`unsupported compression codec: ${codec}`);
   const sized = outputLength !== undefined;
   if (!sized && (name === 'LZ4' || name === 'LZ4_RAW')) {
     throw new TypeError(`${name} does not record its size: pass outputLength`);
   }
   if (!input.length) throw new Error(`empty ${name} input`);
   let output;
-  if (name === 'SNAPPY') output = snappy(input, sized ? outputLength : snappyLength(input));
+  if (isStream) output = inflateStream(name, input, dictionary);
+  else if (name === 'SNAPPY') output = snappy(input, sized ? outputLength : snappyLength(input));
   // Brotli does not record its output size either, but its decoder can grow the buffer
   else if (name === 'BROTLI' && !sized) output = brotliDecompress(input, input.length * 4);
   else output = compressors[name](input, outputLength);

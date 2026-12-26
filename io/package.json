@@ -10,6 +10,7 @@
     "./arrow": "./src/arrow.js",
     "./parquet": "./src/parquet.js",
     "./compression": "./src/compression.js",
+    "./fflate": "./src/fflate.js",
     "./files": "./src/files.js",
     "./node": "./src/node/io.js",
     "./sqlite": "./src/sqlite.js",

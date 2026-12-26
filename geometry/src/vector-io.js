@@ -232,13 +232,13 @@ async function writeShapefile(target,data,options={}) {
   return files;
 }
 
-/** Read .gpkg or .shp. GeoPackage requires Node.js native SQLite; Shapefile byte inputs also work in browsers. */
+/** Read .gpkg or .shp. GeoPackage uses @pymath/io SQLite (native or internal compat); Shapefile byte inputs also work in browsers. */
 export async function readVector(source, options={}) {
   const ext=typeof source==='string'?extOf(source):options.format==='gpkg'?'.gpkg':'.shp';
   if(ext==='.gpkg')return readGpkg(await inputBytes(source),options);
   return readShapefile(source,options);
 }
-/** Write GeoJSON FeatureCollection to .gpkg or .shp. GeoPackage requires Node.js native SQLite; Shapefile byte output works in browsers. */
+/** Write GeoJSON FeatureCollection to .gpkg or .shp. GeoPackage uses @pymath/io SQLite (native or internal compat); Shapefile byte output works in browsers. */
 export async function writeVector(target,data,options={}) {
   assertCollection(data);const ext=typeof target==='string'?extOf(target):options.format==='gpkg'?'.gpkg':'.shp';
   if(ext==='.gpkg')return outputBytes(target,await writeGpkg(data,options));

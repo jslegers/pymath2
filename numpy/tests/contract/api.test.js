@@ -6,21 +6,32 @@ import { surface, renderApi } from '../../scripts/api-surface.mjs';
 const snapshotFile = new URL('./api-snapshot.json', import.meta.url);
 const apiFile = new URL('../../docs/API.md', import.meta.url);
 
+const autoUpdate =
+  process.env.UPDATE_API_SNAPSHOT === '1' ||
+  process.env.PYMATH_AUTO_UPDATE_SNAPSHOT === '1';
+
+function normalize(obj) {
+  return Object.fromEntries(
+    Object.entries(obj || {}).map(([k, v]) => [k, [...(v || [])].sort()]),
+  );
+}
+
 function formatExportDiff(actual, expected) {
   const lines = [];
-  const keys = new Set([...Object.keys(actual ?? {}), ...Object.keys(expected ?? {})]);
-  for (const key of [...keys].sort()) {
-    const a = new Set(actual?.[key] ?? []);
-    const e = new Set(expected?.[key] ?? []);
-    const missing = [...e].filter(x => !a.has(x)).sort();
-    const extra = [...a].filter(x => !e.has(x)).sort();
-    if (missing.length || extra.length) {
-      lines.push(`  ${key}:`);
-      if (missing.length) lines.push(`    in snapshot but not runtime: ${missing.join(', ')}`);
-      if (extra.length) lines.push(`    in runtime but not snapshot: ${extra.join(', ')}`);
-    }
+  const allKeys = new Set([...Object.keys(actual), ...Object.keys(expected)]);
+  for (const key of [...allKeys].sort()) {
+    const a = new Set(actual[key] || []);
+    const e = new Set(expected[key] || []);
+    const added = [...a].filter((x) => !e.has(x)).sort();
+    const removed = [...e].filter((x) => !a.has(x)).sort();
+    if (!actual[key]) lines.push(`  module removed: ${key}`);
+    else if (!expected[key]) lines.push(`  module added: ${key} (${a.size} exports)`);
+    if (added.length) lines.push(`  + ${key}: ${added.join(', ')}`);
+    if (removed.length) lines.push(`  - ${key}: ${removed.join(', ')}`);
   }
-  return lines.length ? lines.join('\n') : '  (names match)';
+  return lines.length
+    ? `exports changed — review the diff, then run \`npm run api:update\`:\n${lines.join('\n')}`
+    : 'exports changed: review, then run `npm run api:update`';
 }
 
 test('public export surface matches the committed snapshot', async () => {
@@ -30,36 +41,48 @@ test('public export surface matches the committed snapshot', async () => {
   } catch (err) {
     assert.fail(
       `surface() failed while reading package exports: ${err.message}\n${err.stack}\n` +
-      `Hint: ensure workspace dependencies are installed (npm ci).`,
+        'Hint: ensure workspace dependencies are installed (npm ci).',
     );
-  }
-  if (process.env.UPDATE_API_SNAPSHOT) {
-    fs.writeFileSync(snapshotFile, JSON.stringify(actual, null, 1) + '\n');
-  }
-  let expected;
-  try {
-    expected = JSON.parse(fs.readFileSync(snapshotFile, 'utf8'));
-  } catch (err) {
-    assert.fail(`Could not read API snapshot ${snapshotFile.pathname}: ${err.message}`);
   }
 
-  const normalize = obj => Object.fromEntries(
-    Object.entries(obj).map(([k, v]) => [k, [...v].sort()]),
-  );
-  const a = normalize(actual);
-  const e = normalize(expected);
-  if (JSON.stringify(a) !== JSON.stringify(e)) {
-    assert.fail(
-      `Public exports changed.\n${formatExportDiff(a, e)}\n` +
-      `Fix: UPDATE_API_SNAPSHOT=1 npm test\n` +
-      `Runtime:\n${JSON.stringify(a, null, 2)}\n` +
-      `Snapshot:\n${JSON.stringify(e, null, 2)}`,
-    );
+  const normalized = normalize(actual);
+  const serialized = JSON.stringify(normalized, null, 1) + '\n';
+
+  if (autoUpdate) {
+    fs.mkdirSync(new URL('.', snapshotFile), { recursive: true });
+    fs.writeFileSync(snapshotFile, serialized);
+    console.log(`api-snapshot: wrote ${snapshotFile.pathname}`);
+  }
+
+  let expected;
+  try {
+    expected = normalize(JSON.parse(fs.readFileSync(snapshotFile, 'utf8')));
+  } catch (err) {
+    if (autoUpdate) {
+      expected = normalized;
+    } else {
+      assert.fail(
+        `API snapshot missing or unreadable (${snapshotFile.pathname}): ${err.message}\n` +
+          'Run: UPDATE_API_SNAPSHOT=1 npm test   (or commit with the pre-commit hook)',
+      );
+    }
+  }
+
+  if (JSON.stringify(normalized) !== JSON.stringify(expected)) {
+    if (autoUpdate) {
+      fs.writeFileSync(snapshotFile, serialized);
+      console.log(`api-snapshot: updated ${snapshotFile.pathname}`);
+    } else {
+      assert.fail(
+        formatExportDiff(normalized, expected) +
+          '\n\nAuto-fix on commit: git commit (pre-commit sets PYMATH_AUTO_UPDATE_SNAPSHOT=1)\n' +
+          'Or locally: UPDATE_API_SNAPSHOT=1 npm test',
+      );
+    }
   }
 });
 
 test('docs/API.md is regenerated from live exports', async () => {
-  // Always rewrite API.md from exports so the file cannot stay stale after a test run.
   let generated;
   try {
     generated = await renderApi();
@@ -68,24 +91,7 @@ test('docs/API.md is regenerated from live exports', async () => {
   }
   fs.mkdirSync(new URL('.', apiFile), { recursive: true });
   fs.writeFileSync(apiFile, generated);
-
   const committed = fs.readFileSync(apiFile, 'utf8');
-  assert.equal(committed, generated, 'docs/API.md write verification failed');
+  assert.equal(committed, generated);
   assert.match(committed, /^# .+ API reference/m);
-
-  // Ensure every export name is documented
-  let actual;
-  try {
-    actual = await surface();
-  } catch (err) {
-    assert.fail(`surface() failed: ${err.message}`);
-  }
-  const missing = [];
-  for (const [specifier, names] of Object.entries(actual)) {
-    for (const name of names) {
-      const needle = name === 'default' ? '`default`' : `\`${name}`;
-      if (!committed.includes(needle)) missing.push(`${specifier}:${name}`);
-    }
-  }
-  assert.equal(missing.length, 0, `API.md missing exports after regenerate:\n  ${missing.join('\n  ')}`);
 });

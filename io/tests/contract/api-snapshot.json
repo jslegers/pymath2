@@ -133,5 +133,24 @@
   "toggleColumn",
   "validateFetchParams",
   "validateRow"
+ ],
+ "@pymath/io/parquet/hy": [
+  "asyncBufferFromBlob",
+  "asyncBufferFromUrl",
+  "byteLengthFromUrl",
+  "cachedAsyncBuffer",
+  "flatten",
+  "parquetMetadata",
+  "parquetMetadataAsync",
+  "parquetQuery",
+  "parquetRead",
+  "parquetReadObjects",
+  "parquetScan",
+  "parquetSchema",
+  "readColumnIndex",
+  "readOffsetIndex",
+  "rowIndex",
+  "snappyUncompress",
+  "toJson"
  ]
 }

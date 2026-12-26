@@ -8,7 +8,7 @@ export { asyncBufferFromBlob, asyncBufferFromUrl, byteLengthFromUrl, cachedAsync
 
 /**
  * Explicitly export types for use in downstream typescript projects through
- * `import { ParquetReadOptions } from 'hyparquet'` for example.
+ * `import { ParquetReadOptions } from '@pymath/io/parquet/hy'` for example.
  *
  * @template {any} T
  * @typedef {import('../src/types.d.ts').Awaitable<T>} Awaitable<T>

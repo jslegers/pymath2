@@ -1298,8 +1298,16 @@
   "runWithRecovery"
  ],
  "pymath/parquet": [
+  "asyncBufferFromBlob",
+  "asyncBufferFromBytes",
+  "asyncBufferFromUrl",
   "clearParquetAdapter",
+  "createInternalParquetAdapter",
   "createParquetJsAdapter",
+  "ensureParquetAdapter",
+  "parquetMetadata",
+  "parquetMetadataAsync",
+  "parquetReadObjects",
   "readParquetBatches",
   "registerParquetAdapter",
   "scanParquetBatches",

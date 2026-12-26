@@ -1,0 +1,30 @@
+{
+  "name": "@pymath/runtime",
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Browser and Node.js worker pools and memory profiling.",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.js",
+    "./worker-pool": "./src/worker-pool.js",
+    "./memory-profiler": "./src/memory-profiler.js",
+    "./node": "./src/node/worker-pool.js",
+    "./compute-worker-node": "./src/node/compute-worker.js",
+    "./compute-worker": "./src/workers/compute-worker.js",
+    "./operations": "./src/workers/operations.js"
+  },
+  "files": [
+    "src",
+    "docs"
+  ],
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js tests/contract/*.test.js",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.js\" --test-coverage-lines=65 --test-coverage-branches=59 --test-coverage-functions=73 tests/unit/*.test.js tests/contract/*.test.js",
+    "check": "node scripts/check-syntax.mjs",
+    "docs": "node scripts/generate-api.mjs",
+    "api:update": "UPDATE_API_SNAPSHOT=1 node --test tests/contract/api.test.js && node scripts/generate-api.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

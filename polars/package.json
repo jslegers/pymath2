@@ -6,7 +6,8 @@
   "license": "MIT",
   "exports": {
     ".": "./src/index.js",
-    "./polars": "./src/polars.js"
+    "./polars": "./src/polars.js",
+    "./arquero": "./src/arquero.js"
   },
   "files": [
     "src",

@@ -1,7 +1,0 @@
-node_modules/
-coverage/
-target/
-src/wasm/pkg/
-test-results/
-playwright-report/
-tests/contract/.readme-*

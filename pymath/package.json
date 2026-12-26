@@ -52,7 +52,8 @@
     "./tensorflow": "./src/subpaths/tensorflow.js",
     "./tf": "./src/subpaths/tensorflow.js",
     "./pyplot": "./src/subpaths/pyplot.js",
-    "./plt": "./src/subpaths/pyplot.js"
+    "./plt": "./src/subpaths/pyplot.js",
+    "./arquero": "./src/subpaths/arquero.js"
   },
   "files": [
     "src",

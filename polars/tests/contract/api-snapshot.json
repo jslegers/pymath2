@@ -2,12 +2,18 @@
  "@pymath/polars": [
   "Expr",
   "LazyFrame",
+  "Table",
+  "arquero",
+  "asc",
   "col",
+  "desc",
   "fromRecords",
   "lazy",
   "lit",
+  "op",
   "polars",
   "readCsv",
+  "table",
   "when"
  ],
  "@pymath/polars/polars": [
@@ -21,5 +27,14 @@
   "polars",
   "readCsv",
   "when"
+ ],
+ "@pymath/polars/arquero": [
+  "Table",
+  "arquero",
+  "asc",
+  "default",
+  "desc",
+  "op",
+  "table"
  ]
 }

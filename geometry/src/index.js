@@ -29,3 +29,5 @@ export {
 
 export * from './spatial.js';
 export * from './temporal.js';
+
+export { GeoDataFrame, GeoSeries, SpatialIndex, pointsFromXY } from './geodataframe.js';

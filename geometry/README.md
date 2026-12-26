@@ -132,3 +132,25 @@ Added capabilities include 2D/3D Morton encoding, a comparator-driven binary
 min-heap, geographic quadtree tile addressing, geographic bounds, linear,
 cubic-Hermite and Lagrange interpolation, and mutable time-sampled scalar or
 vector properties with configurable extrapolation.
+
+## GeoDataFrame
+
+`@pymath/geometry` also exports a GeoPandas-inspired `GeoDataFrame` and `GeoSeries`.
+The active geometry column is stored alongside ordinary attributes, with CRS metadata,
+GeoJSON conversion, bounding-box selection, a spatial index, spatial joins, nearest
+joins, and grouped geometry collections.
+
+```js
+import { GeoDataFrame } from '@pymath/geometry';
+const places = new GeoDataFrame([
+  { name: 'A', geometry: { type: 'Point', coordinates: [4.35, 50.85] } }
+], { crs: 'EPSG:4326' });
+const projected = places.to_crs('EPSG:3857');
+const features = places.toGeoJSONFeatureCollection();
+```
+
+Spatial predicates and measurements are planar XY operations. CRS transformations
+currently support EPSG:4326 and EPSG:3857 only. `clip()` currently selects by the
+mask geometry's bounding box; it does not calculate exact polygon intersections.
+`dissolve()` groups features into GeometryCollections rather than computing a
+boundary union.

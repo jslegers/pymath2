@@ -7,7 +7,9 @@
   "ComplexPolygon2D",
   "ELLIPSOIDS",
   "Ellipse2D",
+  "GeoDataFrame",
   "GeoPolygon",
+  "GeoSeries",
   "GeographicTilingScheme",
   "Geometry",
   "GeometryCollection",
@@ -26,6 +28,7 @@
   "Quaternion",
   "SDF",
   "SampledProperty",
+  "SpatialIndex",
   "Vector2",
   "Vector3",
   "asGeometry",
@@ -82,6 +85,7 @@
   "point",
   "pointInRing",
   "pointOnSegment",
+  "pointsFromXY",
   "primeVerticalRadius",
   "reducedLatitude",
   "representativePoint",
@@ -241,5 +245,11 @@
   "cubicHermiteInterpolate",
   "lagrangeInterpolate",
   "linearInterpolate"
+ ],
+ "@pymath/geometry/geodataframe": [
+  "GeoDataFrame",
+  "GeoSeries",
+  "SpatialIndex",
+  "pointsFromXY"
  ]
 }

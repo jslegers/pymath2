@@ -27,3 +27,5 @@ export {
 
 export { BinaryHeap, GeographicTilingScheme, geographicBounds, mortonEncode2D, mortonDecode2D, mortonEncode3D, mortonDecode3D } from '@pymath/geometry/spatial';
 export { SampledProperty, linearInterpolate, cubicHermiteInterpolate, lagrangeInterpolate } from '@pymath/geometry/temporal';
+
+export { GeoDataFrame, GeoSeries, SpatialIndex, pointsFromXY } from '@pymath/geometry/geodataframe';

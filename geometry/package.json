@@ -20,7 +20,8 @@
     "./vector-io": "./src/vector-io.js",
     "./shapely": "./src/shapely.js",
     "./spatial": "./src/spatial.js",
-    "./temporal": "./src/temporal.js"
+    "./temporal": "./src/temporal.js",
+    "./geodataframe": "./src/geodataframe.js"
   },
   "files": [
     "src",
@@ -37,6 +38,7 @@
     "node": ">=24"
   },
   "dependencies": {
-    "sql.js": "^1.13.0"
+    "sql.js": "^1.13.0",
+    "@pymath/pandas": "^2.0.0"
   }
 }

@@ -66,7 +66,7 @@ git push -u origin main
 | When | What runs |
 | --- | --- |
 | Every local commit | Syntax checks and tests for every component (`.githooks/pre-commit`). |
-| Every push and pull request | `.github/workflows/ci.yml`: all components on Node 24 and 26, coverage, Python parity, three browsers and a benchmark report. |
+| Every push and pull request | `.github/workflows/ci.yml`: all components on Node 20, 22 and 24, coverage, Python parity, three browsers and a benchmark report. |
 
 GitHub tests the newest commit of each push, not every commit inside it. The local hook covers the others, unless it is skipped with `--no-verify`. If you install with `--ignore-scripts`, enable the hook with `git config core.hooksPath .githooks`.
 
@@ -94,6 +94,3 @@ Then push the branch with the command it prints. To keep developing in the singl
 - Browsers now need a bundler or an import map, because packages import each other by name. `pymath/scripts/generate-import-map.mjs` shows how.
 - Worker scripts should be loaded from `@pymath/runtime`, for example `runtime/src/workers/compute-worker.js`.
 - Deep file paths such as `pymath/src/science/ndarray.js` no longer exist. Use the package import paths.
-
-
-Node.js support: **24 and 26**. Node.js 20 and 22 are no longer in the supported CI matrix or package engine ranges.

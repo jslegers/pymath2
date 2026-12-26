@@ -6,8 +6,7 @@
   "license": "MIT",
   "exports": {
     ".": "./src/index.js",
-    "./storage": "./src/storage.js",
-    "./columnar": "./src/columnar.js"
+    "./storage": "./src/storage.js"
   },
   "files": [
     "src",
@@ -21,6 +20,6 @@
     "api:update": "UPDATE_API_SNAPSHOT=1 node --test tests/contract/api.test.js && node scripts/generate-api.mjs"
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=20"
   }
 }

@@ -10,5 +10,5 @@
     "test:browser": "npm run test:browser -w pymath --",
     "export": "node scripts/export-component.mjs"
   },
-  "engines": { "node": ">=24" }
+  "engines": { "node": ">=20" }
 }

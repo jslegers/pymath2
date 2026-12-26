@@ -52,8 +52,7 @@
     "./tensorflow": "./src/subpaths/tensorflow.js",
     "./tf": "./src/subpaths/tensorflow.js",
     "./pyplot": "./src/subpaths/pyplot.js",
-    "./plt": "./src/subpaths/pyplot.js",
-    "./arquero": "./src/subpaths/arquero.js"
+    "./plt": "./src/subpaths/pyplot.js"
   },
   "files": [
     "src",
@@ -94,6 +93,6 @@
     "@playwright/test": "^1.55.0"
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=20"
   }
 }

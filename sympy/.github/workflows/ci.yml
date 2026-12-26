@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node-version: [24, 26]
+        node-version: [20, 22, 24]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,6 +23,6 @@ jobs:
         working-directory: sympy
       - run: npm run check
         working-directory: sympy
-      - if: matrix.node-version == 26
+      - if: matrix.node-version == 22
         run: npm run test:coverage
         working-directory: sympy

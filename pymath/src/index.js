@@ -117,6 +117,3 @@ export {
 
 // v44 computational geometry expansion
 export * as geometry from '@pymath/geometry';
-
-export { GeoDataFrame, GeoSeries, SpatialIndex, pointsFromXY } from '@pymath/geometry/geodataframe';
-export { Table, table, op, asc, desc, arquero } from '@pymath/polars/arquero';

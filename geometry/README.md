@@ -12,7 +12,7 @@ npm install @pymath/geometry
 
 This works once the package is published. Before that, npm reports that it is not in the registry: use the workspace or local tarballs described in the repository documentation.
 
-Requires Node.js 24 or newer, or a modern browser with ES modules. Browsers need a bundler or an import map to resolve package names.
+Requires Node.js 20 or newer, or a modern browser with ES modules. Browsers need a bundler or an import map to resolve package names.
 
 ## Quick start
 
@@ -103,71 +103,3 @@ assert.equal(ups.hemisphere, 'N');
 - [geometry](docs/guides/geometry.md), carried over from pymath 1.x.
 - [Testing](docs/TESTING.md)
 - [Contributing](CONTRIBUTING.md), [security](SECURITY.md), [changelog](CHANGELOG.md)
-
-
-## Spatial indexing and time-sampled data
-
-The geometry package also exposes dependency-free utilities based on reusable
-algorithms represented in the supplied `Source.zip` Core and DataSources
-modules. These are native pymath2 implementations, not a bundled Cesium runtime.
-
-```js
-import {
-  mortonEncode2D, mortonDecode2D, GeographicTilingScheme,
-  BinaryHeap, SampledProperty, linearInterpolate
-} from '@pymath/geometry';
-
-const code = mortonEncode2D(120, 450);
-const [x, y] = mortonDecode2D(code);
-
-const tiles = new GeographicTilingScheme();
-const tile = tiles.positionToTileXY([4.35, 50.85], 8);
-
-const samples = new SampledProperty();
-samples.addSample(0, 10).addSample(10, 30);
-const value = samples.getValue(5); // 20
-```
-
-Added capabilities include 2D/3D Morton encoding, a comparator-driven binary
-min-heap, geographic quadtree tile addressing, geographic bounds, linear,
-cubic-Hermite and Lagrange interpolation, and mutable time-sampled scalar or
-vector properties with configurable extrapolation.
-
-## GeoDataFrame
-
-`@pymath/geometry` also exports a GeoPandas-inspired `GeoDataFrame` and `GeoSeries`.
-The active geometry column is stored alongside ordinary attributes, with CRS metadata,
-GeoJSON conversion, bounding-box selection, a spatial index, spatial joins, nearest
-joins, and grouped geometry collections.
-
-```js
-import { GeoDataFrame } from '@pymath/geometry';
-const places = new GeoDataFrame([
-  { name: 'A', geometry: { type: 'Point', coordinates: [4.35, 50.85] } }
-], { crs: 'EPSG:4326' });
-const projected = places.to_crs('EPSG:3857');
-const features = places.toGeoJSONFeatureCollection();
-```
-
-Spatial predicates and measurements are planar XY operations. CRS transformations
-currently support EPSG:4326 and EPSG:3857 only. `clip()` currently selects by the
-mask geometry's bounding box; it does not calculate exact polygon intersections.
-`dissolve()` groups features into GeometryCollections rather than computing a
-boundary union.
-
-## Overlay engine
-
-Planar polygon overlay, predicates and spatial joins on shared columnar storage.
-
-```js
-import { GeometryColumn, spatialJoin, union } from '@pymath/geometry';
-
-const square = (x, y, s) => ({ type: 'Polygon', coordinates: [[[x, y], [x + s, y], [x + s, y + s], [x, y + s], [x, y]]] });
-const zones = GeometryColumn.from([square(0, 0, 4), square(2, 2, 4)]);
-const points = GeometryColumn.from([{ type: 'Point', coordinates: [3, 3] }]);
-const pairs = spatialJoin(points, zones, { predicate: 'within' });
-if (pairs.right.toArray().join() !== '0,1') throw new Error('unexpected join');
-if (union(square(0, 0, 4), square(2, 2, 4)).type !== 'Polygon') throw new Error('unexpected union');
-```
-
-Coordinates are planar XY (Z is dropped) and are snapped to a binary grid of about 1/2^44 of the largest coordinate; pass `gridSize` to choose it. Overlays return areas only, not shared edges or points. Line geometries support `intersects`, and points against lines; other line predicates and line clipping are not implemented.

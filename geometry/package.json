@@ -18,12 +18,7 @@
     "./navigation": "./src/navigation.js",
     "./projections": "./src/projections.js",
     "./vector-io": "./src/vector-io.js",
-    "./shapely": "./src/shapely.js",
-    "./spatial": "./src/spatial.js",
-    "./temporal": "./src/temporal.js",
-    "./geodataframe": "./src/geodataframe.js",
-    "./engine": "./src/engine/index.js",
-    "./operations": "./src/operations.js"
+    "./shapely": "./src/shapely.js"
   },
   "files": [
     "src",
@@ -37,11 +32,9 @@
     "api:update": "UPDATE_API_SNAPSHOT=1 node --test tests/contract/api.test.js && node scripts/generate-api.mjs"
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=20"
   },
   "dependencies": {
-    "sql.js": "^1.13.0",
-    "@pymath/pandas": "^2.0.0",
-    "@pymath/storage": "^2.0.0"
+    "sql.js": "^1.13.0"
   }
 }

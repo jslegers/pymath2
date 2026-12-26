@@ -73,10 +73,13 @@ test('public export surface matches the committed snapshot', async () => {
       fs.writeFileSync(snapshotFile, serialized);
       console.log(`api-snapshot: updated ${snapshotFile.pathname}`);
     } else {
+      const detail = formatExportDiff(normalized, expected);
       assert.fail(
-        formatExportDiff(normalized, expected) +
+        detail +
           '\n\nAuto-fix on commit: git commit (pre-commit sets PYMATH_AUTO_UPDATE_SNAPSHOT=1)\n' +
-          'Or locally: UPDATE_API_SNAPSHOT=1 npm test',
+          'Or locally: UPDATE_API_SNAPSHOT=1 npm test\n' +
+          'actual keys: ' + JSON.stringify(Object.keys(normalized)) + '\n' +
+          'expected keys: ' + JSON.stringify(Object.keys(expected)),
       );
     }
   }

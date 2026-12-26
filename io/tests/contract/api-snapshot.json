@@ -118,22 +118,6 @@
   "isNativeSQLiteAvailable",
   "openSQLiteDatabase"
  ],
- "@pymath/io/hightable": [
-  "areEqualOrderBy",
-  "arrayDataFrame",
-  "asyncDataFrame",
-  "createEventTarget",
-  "default",
-  "deserializeOrderBy",
-  "fetchRows",
-  "hightable",
-  "parquetHighTable",
-  "serializeOrderBy",
-  "sortableDataFrame",
-  "toggleColumn",
-  "validateFetchParams",
-  "validateRow"
- ],
  "@pymath/io/parquet/hy": [
   "asyncBufferFromBlob",
   "asyncBufferFromUrl",
@@ -152,5 +136,21 @@
   "rowIndex",
   "snappyUncompress",
   "toJson"
+ ],
+ "@pymath/io/hightable": [
+  "areEqualOrderBy",
+  "arrayDataFrame",
+  "asyncDataFrame",
+  "createEventTarget",
+  "default",
+  "deserializeOrderBy",
+  "fetchRows",
+  "hightable",
+  "parquetHighTable",
+  "serializeOrderBy",
+  "sortableDataFrame",
+  "toggleColumn",
+  "validateFetchParams",
+  "validateRow"
  ]
 }

@@ -1,21 +1,75 @@
 # pymath samples
 
-Short runnable recipes for this package. Prefer these over copying from older guides.
+Umbrella package: one install re-exports the `@pymath/*` family.
 
-## Quick start
+## One import surface
 
 ```js
-import assert from 'node:assert/strict';
-import math, { np, DataFrame, geometry } from 'pymath';
+import * as pymath from 'pymath';
+// or selective:
+// import { numpy, pandas, scipy, io } from 'pymath';
 
-assert.equal(math.hypot(3, 4), 5);
-assert.equal(np.sum([1, 2, 3]), 6);
-assert.equal(new DataFrame([{ x: 1 }]).length, 1);
-assert.ok(geometry.Point2);
+const a = pymath.numpy.array([[1, 2], [3, 4]]);
+const df = new pymath.pandas.DataFrame({
+  a: [1, 3],
+  b: [2, 4],
+});
+console.log(a.toArray(), df.shape);
 ```
 
-## See also
+## End-to-end: numpy → scipy → vision
 
-- [API reference](API.md)
-- [Package README](../README.md)
-- [Testing](TESTING.md)
+```js
+import * as pymath from 'pymath';
+
+const x = pymath.numpy.linspace(0, 2 * Math.PI, 256);
+const y = pymath.numpy.array(x.toArray().map(Math.sin));
+// optional: scipy.signal smoothing when available
+const { plt } = await import('@pymath/vision/pyplot');
+plt.figure({ width: 480, height: 240 });
+plt.plot(x.toArray(), y.toArray(), { label: 'sin' });
+plt.legend();
+plt.show();
+```
+
+## End-to-end: pandas → io → sqlite
+
+```js
+import * as pymath from 'pymath';
+
+const df = new pymath.pandas.DataFrame({
+  city: ['Antwerp', 'Ghent'],
+  pop: [530000, 265000],
+});
+const json = pymath.io.encodeDataFrameJSON(df);
+const back = pymath.io.decodeDataFrameJSON(json);
+
+const db = await pymath.io.createSQLiteDatabase();
+try {
+  db.run('CREATE TABLE cities (name TEXT, pop INTEGER)');
+  for (const name of back.get?.('city') ?? ['Antwerp', 'Ghent']) {
+    db.run('INSERT INTO cities (name) VALUES (?)', [name]);
+  }
+  console.log(db.exec('SELECT * FROM cities'));
+} finally {
+  db.close();
+}
+```
+
+## Geometry + io GeoPackage
+
+```js
+import * as pymath from 'pymath';
+
+const fc = {
+  type: 'FeatureCollection',
+  features: [{
+    type: 'Feature',
+    properties: { id: 1 },
+    geometry: { type: 'Point', coordinates: [4.4, 51.2] },
+  }],
+};
+const bytes = await pymath.geometry.writeVector(null, fc, { format: 'gpkg' });
+const layers = await pymath.geometry.listVectorLayers(bytes);
+console.log(layers);
+```

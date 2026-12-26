@@ -1,18 +1,32 @@
 # @pymath/io samples
 
-Short runnable recipes for serialization, files, and SQLite storage.
+Serialization and storage (JSON, NPY, CSV, Arrow, Parquet, SQLite).
 
-## Array JSON round-trip
+## NumPy-style NPY round-trip
 
 ```js
-import assert from 'node:assert/strict';
-import { encodeArrayJSON, decodeArrayJSON } from '@pymath/io';
+import { array } from '@pymath/numpy';
+import { encodeNPY, decodeNPY } from '@pymath/io';
 
-const restored = decodeArrayJSON(encodeArrayJSON([[1, 2], [3, 4]]));
-assert.deepEqual(restored.toArray(), [[1, 2], [3, 4]]);
+const a = array([[1, 2], [3, 4]], { dtype: 'float64' });
+const bytes = encodeNPY(a);
+const restored = decodeNPY(bytes);
+console.log(restored.toArray());
 ```
 
-## SQLite (native or pure-JS compat)
+## DataFrame JSON
+
+```js
+import { DataFrame } from '@pymath/pandas';
+import { encodeDataFrameJSON, decodeDataFrameJSON } from '@pymath/io';
+
+const df = new DataFrame({ x: [1, 2], y: ['a', 'b'] });
+const text = encodeDataFrameJSON(df);
+const back = decodeDataFrameJSON(text);
+console.log(back);
+```
+
+## SQLite (native node:sqlite or pure-JS compat)
 
 ```js
 import {
@@ -21,28 +35,24 @@ import {
   isNativeSQLiteAvailable,
 } from '@pymath/io/sqlite';
 
-const db = await createSQLiteDatabase(); // auto: node:sqlite when available
+const db = await createSQLiteDatabase();
 try {
-  db.run('CREATE TABLE items (id INTEGER PRIMARY KEY, name TEXT)');
-  db.run('INSERT INTO items (name) VALUES (?)', ['example']);
-  const rows = db.exec('SELECT * FROM items');
+  db.run('CREATE TABLE cities (name TEXT, pop INTEGER)');
+  db.run('INSERT INTO cities VALUES (?, ?)', ['Antwerp', 530000]);
+  console.log(db.exec('SELECT * FROM cities'));
   const bytes = db.export();
-  const reopened = await openSQLiteDatabase(bytes);
+  const re = await openSQLiteDatabase(bytes);
   try {
-    console.log(reopened.exec('SELECT * FROM items'));
+    console.log(re.exec('SELECT name FROM cities'));
   } finally {
-    reopened.close();
+    re.close();
   }
 } finally {
   db.close();
 }
-
-console.log('native available:', await isNativeSQLiteAvailable());
+console.log('native:', await isNativeSQLiteAvailable());
 ```
 
-## See also
+## Geometry + SQLite (GeoPackage path)
 
-- [API reference](API.md)
-- [SQLite backends](SQLITE.md)
-- [Package README](../README.md)
-- [Testing](TESTING.md)
+GeoPackage vector I/O in `@pymath/geometry` routes all SQLite work through `@pymath/io/sqlite` — same adapter, native or compat backend.

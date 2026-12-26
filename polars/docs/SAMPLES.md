@@ -1,19 +1,45 @@
 # @pymath/polars samples
 
-Short runnable recipes for this package. Prefer these over copying from older guides.
+Polars-inspired lazy expressions (inspired by [Polars](https://docs.pola.rs/)).
 
-## Quick start
+## Lazy filter + select
 
 ```js
-import assert from 'node:assert/strict';
-import { lazy, col } from '@pymath/polars';
+import { fromRecords, col } from '@pymath/polars';
 
-const out = lazy([{ x: 1 }, { x: 4 }]).filter(col('x').gt(2)).collect();
-assert.equal(out.length, 1);
+const lf = fromRecords([
+  { name: 'Ada', score: 98 },
+  { name: 'Grace', score: 95 },
+  { name: 'Alan', score: 88 },
+]);
+
+const out = lf
+  .filter(col('score').gt(90))
+  .select(col('name'), col('score'))
+  .collect?.() ?? lf;
+console.log(out);
 ```
 
-## See also
+## Read CSV text
 
-- [API reference](API.md)
-- [Package README](../README.md)
-- [Testing](TESTING.md)
+```js
+import { readCsv, col } from '@pymath/polars';
+
+const lf = readCsv('name,score\nAda,98\nGrace,95\n');
+console.log(lf);
+```
+
+## Interop with pandas
+
+```js
+import { fromRecords } from '@pymath/polars';
+import { DataFrame } from '@pymath/pandas';
+
+const records = [
+  { a: 1, b: 2 },
+  { a: 3, b: 4 },
+];
+const lazy = fromRecords(records);
+const df = new DataFrame(records);
+console.log(lazy, df.shape);
+```

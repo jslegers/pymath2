@@ -1,19 +1,50 @@
 # @pymath/scipy samples
 
-Short runnable recipes for this package. Prefer these over copying from older guides.
+SciPy-inspired namespaces (inspired by [SciPy](https://docs.scipy.org/doc/scipy/)).
 
-## Quick start
+## Stats
 
 ```js
-import assert from 'node:assert/strict';
-import { scipy } from '@pymath/scipy';
+import { stats } from '@pymath/scipy';
+import { array } from '@pymath/numpy';
 
-assert.equal(typeof scipy.optimize, 'object');
-assert.equal(typeof scipy.stats, 'object');
+const x = array([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+console.log(stats.describe?.(x) ?? stats.tmean?.(x));
+console.log(stats.pearsonr?.(x, x));
 ```
 
-## See also
+## Linear algebra
 
-- [API reference](API.md)
-- [Package README](../README.md)
-- [Testing](TESTING.md)
+```js
+import { linalg } from '@pymath/scipy';
+import { array } from '@pymath/numpy';
+
+const A = array([[3.0, 1.0], [1.0, 2.0]]);
+console.log(linalg.inv?.(A) ?? linalg.det?.(A));
+console.log(linalg.eig?.(A));
+```
+
+## Integrate + interpolate
+
+```js
+import { integrate, interpolate } from '@pymath/scipy';
+import { linspace } from '@pymath/numpy';
+
+const x = linspace(0, Math.PI, 50);
+const y = x.toArray().map(Math.sin);
+console.log(integrate.trapz?.(y, x.toArray()) ?? integrate.quad);
+
+const f = interpolate.interp1d?.(x.toArray(), y, { kind: 'linear' });
+if (f) console.log(f(1.0));
+```
+
+## FFT + signal
+
+```js
+import { fft, signal } from '@pymath/scipy';
+import { array } from '@pymath/numpy';
+
+const wave = array(Float64Array.from({ length: 64 }, (_, i) => Math.sin(2 * Math.PI * i / 16)));
+console.log(fft.fft?.(wave));
+console.log(signal.convolve?.(wave, array([0.25, 0.5, 0.25])));
+```

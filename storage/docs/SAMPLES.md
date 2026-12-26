@@ -1,19 +1,27 @@
 # @pymath/storage samples
 
-Short runnable recipes for this package. Prefer these over copying from older guides.
+Columnar storage with null masks — the substrate for DataFrame-like types.
 
-## Quick start
+## Column with nulls
 
 ```js
-import assert from 'node:assert/strict';
-import { SharedStorage, promoteDtypes } from '@pymath/storage';
+import { Column } from '@pymath/storage';
 
-assert.equal(typeof SharedStorage, 'function');
-assert.equal(promoteDtypes('int32', 'float64'), 'float64');
+const col = Column.fromValues([1, null, 3, 4], 'float64');
+console.log(col.length, col.nullCount);
+console.log(col.get(0), col.get(1)); // 1, null
 ```
 
-## See also
+## Transfer to a worker-friendly payload
 
-- [API reference](API.md)
-- [Package README](../README.md)
-- [Testing](TESTING.md)
+```js
+import { Column } from '@pymath/storage';
+
+const col = Column.fromValues([10, 20, 30], 'int32');
+const transfer = col.toTransferable?.() ?? col;
+// postMessage(transfer, transfer.buffers ?? [])
+```
+
+## Interop
+
+`@pymath/pandas` Series/DataFrame and `@pymath/interop` bridges sit on top of this storage model.

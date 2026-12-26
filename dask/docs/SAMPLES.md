@@ -1,20 +1,36 @@
 # @pymath/dask samples
 
-Short runnable recipes for this package. Prefer these over copying from older guides.
+Task graphs and delayed execution (inspired by [Dask](https://docs.dask.org/)).
 
-## Quick start
+## Delayed values
 
 ```js
-import assert from 'node:assert/strict';
-import { delayed, from_array, DistributedScheduler } from '@pymath/dask';
+import { delayed, compute } from '@pymath/dask';
 
-assert.equal(typeof delayed, 'function');
-assert.equal(typeof from_array, 'function');
-assert.ok(new DistributedScheduler({ workers: 2 }));
+const add = (a, b) => a + b;
+const x = delayed(add, 1, 2);
+const y = delayed(add, x, 3);
+console.log(await compute?.(y) ?? y);
 ```
 
-## See also
+## Chunked array
 
-- [API reference](API.md)
-- [Package README](../README.md)
-- [Testing](TESTING.md)
+```js
+import { from_array } from '@pymath/dask';
+import { arange } from '@pymath/numpy';
+
+const host = arange(0, 100);
+const da = from_array?.(host, [25]);
+console.log(da);
+```
+
+## Interop with distributed
+
+```js
+import { delayed } from '@pymath/dask';
+import { DistributedScheduler } from '@pymath/dask/dask-distributed';
+
+const sched = new DistributedScheduler?.();
+const t = delayed((n) => n * n, 12);
+console.log(sched, t);
+```

@@ -1,22 +1,35 @@
 # @pymath/math samples
 
-Short runnable recipes for this package. Prefer these over copying from older guides.
+Python-`math`-style scalars, plus integration and statistics helpers.
 
-## Quick start
+## Special functions and constants
 
 ```js
-import assert from 'node:assert/strict';
-import math, { Complex, integrate, statistics } from '@pymath/math';
+import { erf, erfc, gamma, lgamma, comb, perm, hypot, dist } from '@pymath/math';
 
-assert.equal(math.factorial(5), 120);
-assert.equal(math.hypot(3, 4), 5);
-assert.equal(new Complex(3, 4).abs(), 5);
-assert.ok(Math.abs(integrate(x => x * x, 0, 3) - 9) < 1e-8);
-assert.equal(statistics.median([3, 1, 2]), 2);
+console.log(erf(1), erfc(1));
+console.log(gamma(5), lgamma(5)); // 24, ~3.178
+console.log(comb(10, 3), perm(10, 3));
+console.log(hypot(3, 4), dist([0, 0], [3, 4]));
 ```
 
-## See also
+## Integration (trapz / simpson style)
 
-- [API reference](API.md)
-- [Package README](../README.md)
-- [Testing](TESTING.md)
+```js
+import { trapz } from '@pymath/math';
+
+const x = Float64Array.from({ length: 101 }, (_, i) => i / 100);
+const y = Float64Array.from(x, t => Math.sin(Math.PI * t));
+console.log(trapz(y, x)); // ≈ 2/π
+```
+
+## With @pymath/numpy arrays
+
+```js
+import { array, linspace } from '@pymath/numpy';
+import { trapz } from '@pymath/math';
+
+const x = linspace(0, 1, 200);
+const y = array(x.toArray().map(t => Math.exp(-t * t)));
+console.log(trapz(y.toArray(), x.toArray()));
+```

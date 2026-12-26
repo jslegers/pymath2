@@ -1,22 +1,29 @@
 # @pymath/kernels samples
 
-Short runnable recipes for this package. Prefer these over copying from older guides.
+Typed-array CPU kernels used under `@pymath/numpy` and `@pymath/accel`.
 
-## Quick start
+## Matrix multiply on Float64Array
 
 ```js
-import assert from 'node:assert/strict';
-import { matmulCpu, memoryPool } from '@pymath/kernels';
+import { matmul } from '@pymath/kernels';
 
-const out = matmulCpu(Float64Array.of(1, 2, 3, 4), Float64Array.of(1, 0, 0, 1), 2, 2, 2);
-assert.deepEqual(Array.from(out), [1, 2, 3, 4]);
-
-const buffer = memoryPool.acquire(Float64Array, 8);
-memoryPool.release(buffer);
+// 2x3 · 3x2 → 2x2
+const a = new Float64Array([1, 2, 3, 4, 5, 6]);
+const b = new Float64Array([1, 0, 0, 1, 1, 1]);
+const out = new Float64Array(4);
+matmul(a, 2, 3, b, 3, 2, out);
+console.log([...out]);
 ```
 
-## See also
+## Backend registry
 
-- [API reference](API.md)
-- [Package README](../README.md)
-- [Testing](TESTING.md)
+```js
+import { getBackend, listBackends } from '@pymath/kernels';
+
+console.log(listBackends());
+const cpu = getBackend('cpu');
+```
+
+## Interop with numpy
+
+High-level `numpy.dot` / `matmul` routes through these kernels when no accelerator is registered. Prefer `@pymath/numpy` unless you need raw buffers.

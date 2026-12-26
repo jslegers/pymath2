@@ -172,3 +172,37 @@ asArray(new Float64Array([1, 2]));           // → [1,2]
 asArray({ data: new Float32Array([4, 5]) }); // → [4,5]
 asArray({ values: [6, 7] });                 // → [6,7]
 ```
+
+## Interop with numpy arrays
+
+```js
+import { array, linspace } from '@pymath/numpy';
+import { plt } from '@pymath/vision/pyplot';
+
+const x = linspace(0, 4 * Math.PI, 200);
+const y = array(x.toArray().map(Math.sin));
+plt.figure({ width: 480, height: 280 });
+plt.plot(x.toArray(), y.toArray(), { color: '#1f77b4', label: 'sin' });
+plt.title('numpy → vision.pyplot');
+plt.legend();
+plt.grid(true);
+const { png } = plt.show();
+// Node: await writePNG('sine.png', png);
+```
+
+## Interop with scipy signal
+
+```js
+import { array } from '@pymath/numpy';
+import { signal } from '@pymath/scipy';
+import { plt } from '@pymath/vision/pyplot';
+
+const wave = array(Float64Array.from({ length: 128 }, (_, i) => Math.sin(2 * Math.PI * i / 32)));
+const smooth = signal.convolve?.(wave, array([0.2, 0.2, 0.2, 0.2, 0.2])) ?? wave;
+plt.figure();
+plt.plot(wave.toArray(), { label: 'raw' });
+plt.plot(smooth.toArray?.() ?? smooth, { label: 'smoothed' });
+plt.legend();
+plt.show();
+```
+

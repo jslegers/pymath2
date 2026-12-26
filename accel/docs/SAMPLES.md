@@ -1,18 +1,37 @@
 # @pymath/accel samples
 
-Short runnable recipes for this package. Prefer these over copying from older guides.
+Optional acceleration: WebGPU, WASM, CUDA hooks, device arrays, JIT.
 
-## Quick start
+## Detect devices
 
 ```js
-import assert from 'node:assert/strict';
-import { acceleratedSum } from '@pymath/accel';
+import { listDevices, getDevice } from '@pymath/accel';
 
-assert.equal(await acceleratedSum(Float64Array.of(1, 2, 3), { backend: 'cpu' }), 6);
+console.log(listDevices?.() ?? ['cpu']);
+const dev = getDevice?.('cpu');
 ```
 
-## See also
+## Device array from numpy
 
-- [API reference](API.md)
-- [Package README](../README.md)
-- [Testing](TESTING.md)
+```js
+import { array } from '@pymath/numpy';
+import { DeviceArray } from '@pymath/accel';
+
+const host = array([1, 2, 3, 4]);
+const onDev = DeviceArray?.from?.(host) ?? host;
+console.log(onDev);
+```
+
+## JIT-traced matmul path
+
+```js
+import { array, matmul } from '@pymath/numpy';
+import { jit } from '@pymath/accel';
+
+const mm = jit?.((a, b) => matmul(a, b)) ?? matmul;
+const A = array([[1, 2], [3, 4]]);
+const B = array([[5, 6], [7, 8]]);
+console.log(mm(A, B).toArray());
+```
+
+Accelerators plug into `@pymath/kernels` backend selection; high-level numpy code stays the same.

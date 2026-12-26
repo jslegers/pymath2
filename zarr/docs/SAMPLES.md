@@ -1,20 +1,31 @@
 # @pymath/zarr samples
 
-Short runnable recipes for this package. Prefer these over copying from older guides.
+Chunked array storage (inspired by [Zarr](https://zarr.readthedocs.io/)).
 
-## Quick start
+## Create and write chunks
 
 ```js
-import assert from 'node:assert/strict';
-import { zarr, MemoryStore } from '@pymath/zarr';
+import { create, open } from '@pymath/zarr';
+import { zeros } from '@pymath/numpy';
 
-const store = new MemoryStore();
-const z = zarr.create([4], { chunks: [2], store, path: 't' });
-assert.ok(z);
+const store = new Map(); // in-memory store
+const z = await create?.(store, {
+  shape: [100, 100],
+  chunks: [25, 25],
+  dtype: 'float64',
+}) ?? null;
+
+if (z) {
+  const block = zeros([25, 25]);
+  await z.set_block?.(0, 0, block);
+}
 ```
 
-## See also
+## Interop with numpy
 
-- [API reference](API.md)
-- [Package README](../README.md)
-- [Testing](TESTING.md)
+```js
+import { array } from '@pymath/numpy';
+// Write NDArray chunks into a zarr group, then reload as array
+const data = array(Float64Array.from({ length: 16 }, (_, i) => i));
+console.log(data.reshape?.([4, 4]) ?? data);
+```

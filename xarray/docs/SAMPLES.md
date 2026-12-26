@@ -1,19 +1,27 @@
 # @pymath/xarray samples
 
-Short runnable recipes for this package. Prefer these over copying from older guides.
+Labelled n-dimensional arrays (inspired by [xarray](https://docs.xarray.dev/)).
 
-## Quick start
+## DataArray with coords
 
 ```js
-import assert from 'node:assert/strict';
-import { DataArray } from '@pymath/xarray';
+import { DataArray, DataArray_from } from '@pymath/xarray';
+import { array, linspace } from '@pymath/numpy';
 
-const da = new DataArray([1, 2, 3, 4], { dims: ['time'] });
-assert.ok(da);
+const temps = array([15.2, 16.1, 14.8, 13.5]);
+const time = linspace(0, 3, 4);
+const da = DataArray_from(temps, ['time'], { time: time.toArray() });
+console.log(da);
 ```
 
-## See also
+## Interop with pandas
 
-- [API reference](API.md)
-- [Package README](../README.md)
-- [Testing](TESTING.md)
+```js
+import { DataArray_from } from '@pymath/xarray';
+import { DataFrame } from '@pymath/pandas';
+import { array } from '@pymath/numpy';
+
+const da = DataArray_from(array([1, 2, 3]), ['x'], { x: ['a', 'b', 'c'] });
+const df = new DataFrame({ x: ['a', 'b', 'c'], v: [1, 2, 3] });
+console.log(da, df);
+```

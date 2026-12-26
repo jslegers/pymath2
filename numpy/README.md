@@ -1,6 +1,6 @@
 # @pymath/numpy
 
-NumPy-inspired n-dimensional arrays, linear algebra, FFT and masked arrays.
+NumPy-inspired n-dimensional arrays with internal WASM/WebGPU backends and pure-JS fallback, linear algebra, FFT and masked arrays.
 
 Part of the pymath family. It is an independent JavaScript implementation: names follow the Python library where that helps, but it is a subset and not a drop-in replacement.
 
@@ -43,3 +43,20 @@ assert.equal(np.sum(a), 10);
 - [NUMPY-API](docs/guides/NUMPY-API.md), carried over from pymath 1.x.
 - [Testing](docs/TESTING.md)
 - [Contributing](CONTRIBUTING.md), [security](SECURITY.md), [changelog](CHANGELOG.md)
+
+
+## Backends
+
+Inspired by [numpy-ts](https://github.com/dupontcyborg/numpy-ts) dispatch (WASM kernels + JS fallback), fully internalized:
+
+| Backend | When | Kernels |
+| --- | --- | --- |
+| **wasm** | `WebAssembly` available | `sum_f64`, `add_f64`, `mul_f64` (embedded) |
+| **webgpu** | `navigator.gpu` | capability path |
+| **js** | always | pure JavaScript |
+
+```js
+import { initNumpy, getNumpyBackend } from '@pymath/numpy';
+await initNumpy('auto');
+console.log(getNumpyBackend());
+```

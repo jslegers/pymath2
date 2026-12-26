@@ -8,7 +8,7 @@ Each directory is a self-contained component with its own source, documentation,
 | `math` | `@pymath/math` | Python-math-style scalar functions, complex numbers, integration, interpolation, statistics and numeric tricks. | [API](math/docs/API.md) | [Samples](math/docs/SAMPLES.md) |
 | `kernels` | `@pymath/kernels` | Typed-array kernels: CPU matrix multiplication, buffer helpers, memory pool, acceleration registry and backend selection. | [API](kernels/docs/API.md) | [Samples](kernels/docs/SAMPLES.md) |
 | `storage` | `@pymath/storage` | Typed shared column storage with null masks, dtype promotion and worker transfer helpers. | [API](storage/docs/API.md) | [Samples](storage/docs/SAMPLES.md) |
-| `numpy` | `@pymath/numpy` | NumPy-inspired n-dimensional arrays, linear algebra, FFT and masked arrays. | [API](numpy/docs/API.md) | [Samples](numpy/docs/SAMPLES.md) |
+| `numpy` | `@pymath/numpy` | NumPy-inspired arrays with internal WASM/WebGPU backends and pure-JS fallback. | [API](numpy/docs/API.md) | [Samples](numpy/docs/SAMPLES.md) |
 | `pandas` | `@pymath/pandas` | pandas-inspired Series and DataFrame, plus chunked CSV. | [API](pandas/docs/API.md) | [Samples](pandas/docs/SAMPLES.md) |
 | `polars` | `@pymath/polars` | Polars-inspired lazy query API with internal WASM/WebGPU backends and pure-JS fallback. | [API](polars/docs/API.md) | [Samples](polars/docs/SAMPLES.md) |
 | `io` | `@pymath/io` | Serialization and file I/O: JSON, NPY, CSV, Arrow and Parquet. | [API](io/docs/API.md) | [Samples](io/docs/SAMPLES.md) |

@@ -2,7 +2,7 @@
   "name": "@pymath/numpy",
   "version": "2.0.0",
   "type": "module",
-  "description": "NumPy-inspired n-dimensional arrays, linear algebra, FFT and masked arrays.",
+  "description": "NumPy-inspired n-dimensional arrays with internal WASM/WebGPU backends and pure-JS fallback (numpy-ts-inspired architecture).",
   "license": "MIT",
   "exports": {
     ".": "./src/index.js",
@@ -10,7 +10,8 @@
     "./advanced": "./src/advanced.js",
     "./matrix": "./src/matrix.js",
     "./fft": "./src/fft.js",
-    "./blocked-factorization": "./src/blocked-factorization.js"
+    "./blocked-factorization": "./src/blocked-factorization.js",
+    "./backends": "./src/backends/index.js"
   },
   "files": [
     "src",

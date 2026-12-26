@@ -1,3 +1,4 @@
+import { getBackend, initBackend, backendName, preferredBackendSync, hasWebAssembly } from './backends/index.js';
 import { acceleratedGemm, blockedGemm } from '@pymath/kernels/performance';
 /** NumPy-inspired n-dimensional arrays. Basic indexing/reshape/transpose return shared-buffer views. */
 const product = xs => xs.reduce((a,b)=>a*b,1);
@@ -97,13 +98,25 @@ function reduce(a,axis,fn,initial,avg=false){const ax=normAxis(axis,a.ndim);if(a
  * @public
  */
 export function asarray(x,dtype){return x instanceof NDArray?(dtype?x.astype(dtype):x):NDArray.array(x,{dtype});}
-function binary(a,b,fn){a=asarray(a);b=asarray(b);const s=bshape(a.shape,b.shape),o=new Float64Array(product(s)),outStrides=stridesOf(s),padA=s.length-a.ndim,padB=s.length-b.ndim;for(let i=0;i<o.length;i++){let rem=i,ia=a.offset,ib=b.offset;for(let d=0;d<s.length;d++){const c=Math.floor(rem/outStrides[d])%s[d];if(d>=padA&&a.shape[d-padA]!==1)ia+=c*a.strides[d-padA];if(d>=padB&&b.shape[d-padB]!==1)ib+=c*b.strides[d-padB];}o[i]=fn(a.data[ia],b.data[ib]);}return new NDArray(o,s);}
+function sameShapeContiguousF64(a,b){return a.ndim===b.ndim&&a.shape.every((d,i)=>d===b.shape[i])&&a.data instanceof Float64Array&&b.data instanceof Float64Array&&(!a._isContiguousC||a._isContiguousC())&&(!b._isContiguousC||b._isContiguousC());}
+function binary(a,b,fn){a=asarray(a);b=asarray(b);const s=bshape(a.shape,b.shape);
+  // Fast path: same-shape contiguous f64 + known op → WASM/JS backend (numpy-ts style)
+  if(sameShapeContiguousF64(a,b)&&a.shape.every((d,i)=>d===s[i])){
+    const n=product(s);
+    const aa=a.data.subarray?a.data.subarray(a.offset,a.offset+n):Float64Array.from(a.data);
+    const bb=b.data.subarray?b.data.subarray(b.offset,b.offset+n):Float64Array.from(b.data);
+    const eng=getBackend();
+    if(fn===binary._add){const o=new Float64Array(n);eng.addF64(aa,bb,o);return new NDArray(o,s);}
+    if(fn===binary._mul){const o=new Float64Array(n);eng.mulF64(aa,bb,o);return new NDArray(o,s);}
+  }
+  const o=new Float64Array(product(s)),outStrides=stridesOf(s),padA=s.length-a.ndim,padB=s.length-b.ndim;for(let i=0;i<o.length;i++){let rem=i,ia=a.offset,ib=b.offset;for(let d=0;d<s.length;d++){const c=Math.floor(rem/outStrides[d])%s[d];if(d>=padA&&a.shape[d-padA]!==1)ia+=c*a.strides[d-padA];if(d>=padB&&b.shape[d-padB]!==1)ib+=c*b.strides[d-padB];}o[i]=fn(a.data[ia],b.data[ib]);}return new NDArray(o,s);}
+binary._add=(x,y)=>x+y;binary._mul=(x,y)=>x*y;
 const unary=fn=>x=>asarray(x).map(fn);
 /**
  * Public NumPy exports: add, subtract, multiply, divide, power, maximum, minimum.
  * @public
  */
-export const add=(a,b)=>binary(a,b,(x,y)=>x+y),subtract=(a,b)=>binary(a,b,(x,y)=>x-y),multiply=(a,b)=>binary(a,b,(x,y)=>x*y),divide=(a,b)=>binary(a,b,(x,y)=>x/y),power=(a,b)=>binary(a,b,Math.pow),maximum=(a,b)=>binary(a,b,Math.max),minimum=(a,b)=>binary(a,b,Math.min);
+export const add=(a,b)=>binary(a,b,binary._add),subtract=(a,b)=>binary(a,b,(x,y)=>x-y),multiply=(a,b)=>binary(a,b,binary._mul),divide=(a,b)=>binary(a,b,(x,y)=>x/y),power=(a,b)=>binary(a,b,Math.pow),maximum=(a,b)=>binary(a,b,Math.max),minimum=(a,b)=>binary(a,b,Math.min);
 /**
  * Public NumPy exports: exp, log, sqrt, sin, cos, tan, abs, floor, ceil, round, negative, x.
  * @public
@@ -113,7 +126,7 @@ export const exp=unary(Math.exp),log=unary(Math.log),sqrt=unary(Math.sqrt),sin=u
  * Public NumPy exports: sum, mean, std, min, max.
  * @public
  */
-export const sum=(x,a)=>asarray(x).sum(a),mean=(x,a)=>asarray(x).mean(a),std=(x,a,d)=>asarray(x).std(a,d),min=(x,a)=>asarray(x).min(a),max=(x,a)=>asarray(x).max(a);
+export const sum=(x,a)=>{const arr=asarray(x);if(a==null||a===undefined){const n=Number(arr.size??product(arr.shape));let data;if(arr.data instanceof Float64Array){try{data=arr.data.subarray(arr.offset,arr.offset+n);}catch{data=Float64Array.from(arr.data);} } else data=Float64Array.from({length:n},(_,i)=>Number(arr.data[arr.offset+i]));return getBackend().sumF64(data);}return arr.sum(a);},mean=(x,a)=>asarray(x).mean(a),std=(x,a,d)=>asarray(x).std(a,d),min=(x,a)=>asarray(x).min(a),max=(x,a)=>asarray(x).max(a);
 /**
  * Public NumPy exports: array, zeros, ones, full, arange, linspace, eye.
  * @public

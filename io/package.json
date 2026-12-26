@@ -2,7 +2,7 @@
   "name": "@pymath/io",
   "version": "2.0.0",
   "type": "module",
-  "description": "Serialization and file I/O: JSON, NPY, CSV, Arrow and Parquet.",
+  "description": "Serialization, file I/O and SQLite storage: JSON, NPY, CSV, Arrow, Parquet and SQLite.",
   "license": "MIT",
   "exports": {
     ".": "./src/index.js",
@@ -10,7 +10,8 @@
     "./arrow": "./src/arrow.js",
     "./parquet": "./src/parquet.js",
     "./files": "./src/files.js",
-    "./node": "./src/node/io.js"
+    "./node": "./src/node/io.js",
+    "./sqlite": "./src/sqlite.js"
   },
   "files": [
     "src",
@@ -25,7 +26,8 @@
   },
   "dependencies": {
     "@pymath/numpy": "^2.0.0",
-    "@pymath/pandas": "^2.0.0"
+    "@pymath/pandas": "^2.0.0",
+    "sql.js": "^1.13.0"
   },
   "peerDependencies": {
     "apache-arrow": "*",

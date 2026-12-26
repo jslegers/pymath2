@@ -10,8 +10,7 @@
     "check": "node scripts/run-all.mjs check",
     "test:coverage": "node scripts/run-all.mjs test:coverage",
     "test:browser": "npm run test:browser -w pymath --",
-    "export": "node scripts/export-component.mjs",
-    "verify:sqljs-bundle": "node scripts/verify-sqljs-bundle.mjs"
+    "export": "node scripts/export-component.mjs"
   },
   "engines": {
     "node": ">=20"

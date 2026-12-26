@@ -2,6 +2,7 @@
  "@pymath/io": [
   "clearParquetAdapter",
   "createParquetJsAdapter",
+  "createSQLiteDatabase",
   "decodeArrayJSON",
   "decodeDataFrameJSON",
   "decodeNPY",
@@ -13,6 +14,7 @@
   "fromArrowIPCChunks",
   "fromArrowInterchange",
   "fromArrowRecordBatches",
+  "openSQLiteDatabase",
   "readParquetBatches",
   "registerParquetAdapter",
   "scanParquetBatches",
@@ -80,5 +82,9 @@
   "saveNPYFile",
   "writeBytesFile",
   "writeTextFile"
+ ],
+ "@pymath/io/sqlite": [
+  "createSQLiteDatabase",
+  "openSQLiteDatabase"
  ]
 }

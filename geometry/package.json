@@ -35,9 +35,6 @@
     "node": ">=20"
   },
   "dependencies": {
-    "sql.js": "^1.13.0"
-  },
-  "bundledDependencies": [
-    "sql.js"
-  ]
+    "@pymath/io": "^2.0.0"
+  }
 }

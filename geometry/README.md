@@ -33,12 +33,12 @@ assert.ok(square);
 
 ## Dependencies
 
-- Uses: `sql.js` for SQLite-backed GeoPackage files; Shapefile codecs are implemented in JavaScript.
+- Uses: `@pymath/io` for shared SQLite storage; Shapefile codecs are implemented in JavaScript.
 - Used by: `pymath`.
 
 ## Vector file I/O (GeoPackage and Shapefile)
 
-The `@pymath/geometry/vector-io` entry point reads and writes GeoJSON FeatureCollections using JavaScript in Node.js and modern browsers. It has no Python, Fiona, GDAL, or subprocess dependency. GeoPackage SQLite access uses the `sql.js` SQLite/WASM package; this is a regular npm dependency and runs in browsers and Node.
+The `@pymath/geometry/vector-io` entry point reads and writes GeoJSON FeatureCollections using JavaScript in Node.js and modern browsers. It has no Python, Fiona, GDAL, or subprocess dependency. GeoPackage SQLite operations use the general-purpose `@pymath/io` SQLite storage API; `sql.js` is a dependency of `@pymath/io`, not of `@pymath/geometry`.
 
 ```js
 import { readVector, writeVector, listVectorLayers } from '@pymath/geometry/vector-io';
@@ -106,11 +106,7 @@ assert.equal(ups.hemisphere, 'N');
 
 ### Packaging the SQLite runtime
 
-`sql.js` is a production dependency and is listed in `bundledDependencies`. This makes
-npm include both `sql.js` and its `dist/sql-wasm.wasm` runtime when the geometry
-package is packed/published, rather than requiring consumers to add `sql.js`
-separately. The workspace lockfile pins the dependency to 1.13.0. For a fresh
-source checkout, run `npm ci` to materialize dependencies before running tests.
+
 
 Run `npm run verify:sqljs-bundle` to verify that the JavaScript loader and WASM
 binary are installed and that the package is configured to ship them. GeoPackage

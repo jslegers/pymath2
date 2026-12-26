@@ -1,6 +1,8 @@
-/** Pure JavaScript GeoPackage and ESRI Shapefile I/O (browser and Node.js).
- * GeoPackage SQLite storage is handled by sql.js (WASM SQLite); no Python/GDAL/Fiona.
+/**
+ * Pure JavaScript GeoPackage and ESRI Shapefile vector I/O (browser and Node.js).
+ * SQLite database operations are provided by the general-purpose @pymath/io package.
  */
+import { openSQLiteDatabase } from '@pymath/io/sqlite';
 const EXTENSIONS = new Set(['.gpkg', '.shp']);
 const isNode = typeof process !== 'undefined' && !!process.versions?.node;
 const enc = new TextEncoder();
@@ -91,32 +93,6 @@ function parseGpkgGeom(bytes) {
   const offset = 8 + (sizes[envelope] ?? 0);
   return parseWkb(bytes, offset).geometry;
 }
-async function initSqlJs() {
-  let mod;
-  try {
-    mod = await import('sql.js');
-  } catch (cause) {
-    const error = new Error(
-      'GeoPackage support requires the bundled sql.js runtime. Install the project from its lockfile ' +
-      '(npm ci) or use the published @pymath/geometry package, which includes sql.js. ' +
-      'Shapefile I/O does not require this dependency.',
-      { cause },
-    );
-    error.code = 'PYMATH_SQLJS_UNAVAILABLE';
-    throw error;
-  }
-  const init = mod.default ?? mod;
-  let entry;
-  try {
-    entry = import.meta.resolve('sql.js');
-  } catch (cause) {
-    throw new Error('sql.js was loaded, but its runtime location could not be resolved for the SQLite WebAssembly file.', { cause });
-  }
-  return init({ locateFile: file => {
-    const url = new URL(file, entry);
-    return isNode ? decodeURIComponent(url.pathname) : url.href;
-  } });
-}
 function quote(s) { return `"${String(s).replaceAll('"','""')}"`; }
 function geometryType(features) { return features.find(f => f.geometry)?.geometry.type ?? 'GEOMETRY'; }
 function propertyColumns(features) {
@@ -134,7 +110,7 @@ function srsFrom(crs) {
   return match ? Number(match[1]) : 4326;
 }
 async function readGpkg(bytes, options = {}) {
-  const SQL = await initSqlJs(), db = new SQL.Database(bytes);
+  const db = await openSQLiteDatabase(bytes);
   try {
     const layers = db.exec("SELECT table_name, srs_id FROM gpkg_contents WHERE data_type='features'")[0]?.values ?? [];
     const selected = options.layer ?? layers[0]?.[0];
@@ -155,7 +131,7 @@ async function readGpkg(bytes, options = {}) {
   } finally { db.close(); }
 }
 async function writeGpkg(data, options = {}) {
-  const SQL = await initSqlJs(), db = new SQL.Database(), layer = options.layer ?? 'features', srs = srsFrom(options.crs), cols = propertyColumns(data.features), geom = geometryType(data.features);
+  const db = await openSQLiteDatabase(), layer = options.layer ?? 'features', srs = srsFrom(options.crs), cols = propertyColumns(data.features), geom = geometryType(data.features);
   if (![4326, 3857].includes(srs)) throw new Error(`GeoPackage writer currently has built-in CRS definitions for EPSG:4326 and EPSG:3857; provide one of these or extend the SRS definition table for EPSG:${srs}`);
   db.run('PRAGMA application_id=1196444487; PRAGMA user_version=10300');
   db.run('CREATE TABLE gpkg_spatial_ref_sys (srs_name TEXT NOT NULL,srs_id INTEGER NOT NULL PRIMARY KEY,organization TEXT NOT NULL,organization_coordsys_id INTEGER NOT NULL,definition TEXT NOT NULL,description TEXT)');
@@ -271,6 +247,6 @@ export async function writeVector(target,data,options={}) {
 /** List feature layers in a GeoPackage. Accepts a Node path or SQLite database bytes. */
 export async function listVectorLayers(source) {
   if (typeof source === 'string' && extOf(source) !== '.gpkg') throw new TypeError('listVectorLayers requires a .gpkg file');
-  const SQL=await initSqlJs(),db=new SQL.Database(await inputBytes(source));
+  const db=await openSQLiteDatabase(await inputBytes(source));
   try{return (db.exec("SELECT table_name, 'GPKG' AS driver FROM gpkg_contents WHERE data_type='features' ORDER BY table_name")[0]?.values??[]).map(([name,driver])=>({name,driver}));}finally{db.close();}
 }

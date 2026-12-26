@@ -83,8 +83,8 @@ export async function acceleratedDot(a, b, { backend = 'auto' } = {}) {
   if (backend === 'wasm' || backend === 'auto') {
     try {
       return await wasm.dotBatch(a, b);
-    } catch {
-      if (backend === 'wasm') throw e;
+    } catch (error) {
+      if (backend === 'wasm') throw error;
     }
   }
   return dotF64(a, b);
@@ -94,8 +94,8 @@ export async function acceleratedSum(a, { backend = 'auto' } = {}) {
   if (backend === 'wasm' || backend === 'auto') {
     try {
       return await wasm.sumBatch(a);
-    } catch {
-      if (backend === 'wasm') throw e;
+    } catch (error) {
+      if (backend === 'wasm') throw error;
     }
   }
   return sumF64(a);
@@ -105,8 +105,8 @@ export async function acceleratedHypot(a, { backend = 'auto' } = {}) {
   if (backend === 'wasm' || backend === 'auto') {
     try {
       return await wasm.hypotBatch(a);
-    } catch {
-      if (backend === 'wasm') throw e;
+    } catch (error) {
+      if (backend === 'wasm') throw error;
     }
   }
   return stableHypot(a);
@@ -119,8 +119,8 @@ export async function acceleratedSaxpy(alpha, x, y, { backend = 'auto' } = {}) {
   if (backend === 'wasm' || backend === 'auto') {
     try {
       return await wasm.saxpyBatch(alpha, x, y);
-    } catch {
-      if (backend === 'wasm') throw e;
+    } catch (error) {
+      if (backend === 'wasm') throw error;
     }
   }
   return saxpyF64(alpha, x, y);
@@ -131,8 +131,8 @@ export async function acceleratedAdd(x, y, { backend = 'auto' } = {}) {
   if (backend === 'wasm' || backend === 'auto') {
     try {
       return await wasm.addBatch(x, y);
-    } catch {
-      if (backend === 'wasm') throw e;
+    } catch (error) {
+      if (backend === 'wasm') throw error;
     }
   }
   return addF64(x, y);
@@ -143,8 +143,8 @@ export async function acceleratedMul(x, y, { backend = 'auto' } = {}) {
   if (backend === 'wasm' || backend === 'auto') {
     try {
       return await wasm.mulBatch(x, y);
-    } catch {
-      if (backend === 'wasm') throw e;
+    } catch (error) {
+      if (backend === 'wasm') throw error;
     }
   }
   return mulF64(x, y);

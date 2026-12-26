@@ -61,10 +61,13 @@ async function loadSqlModule() {
  * @returns {Promise<import('sql.js').Database>}
  */
 export async function openSQLiteDatabase(data) {
+  // Validate caller input before loading the optional WASM dependency so bad
+  // arguments always produce the documented TypeError, even without sql.js.
+  if (data !== undefined && !(data instanceof Uint8Array) && !(data instanceof ArrayBuffer)) {
+    throw new TypeError('SQLite database input must be a Uint8Array, ArrayBuffer, or undefined');
+  }
   const SQL = await loadSqlModule();
-  if (data === undefined) return new SQL.Database();
-  if (data instanceof Uint8Array || data instanceof ArrayBuffer) return new SQL.Database(data);
-  throw new TypeError('SQLite database input must be a Uint8Array, ArrayBuffer, or undefined');
+  return data === undefined ? new SQL.Database() : new SQL.Database(data);
 }
 
 /** Create a new empty in-memory SQLite database. */

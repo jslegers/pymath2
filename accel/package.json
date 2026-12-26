@@ -24,7 +24,7 @@
   ],
   "scripts": {
     "test": "node --test tests/unit/*.test.js tests/contract/*.test.js",
-    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.js\" --test-coverage-lines=64 --test-coverage-branches=48 --test-coverage-functions=46 tests/unit/*.test.js tests/contract/*.test.js",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.js\" --test-coverage-lines=80 --test-coverage-branches=63 --test-coverage-functions=76 tests/unit/*.test.js tests/contract/*.test.js",
     "check": "node scripts/check-syntax.mjs",
     "docs": "node scripts/generate-api.mjs",
     "api:update": "UPDATE_API_SNAPSHOT=1 node --test tests/contract/api.test.js && node scripts/generate-api.mjs",

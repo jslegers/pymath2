@@ -8,3 +8,4 @@ export {
   createSQLiteDatabase,
   isNativeSQLiteAvailable,
 } from './sqlite.js';
+export * from './hightable.js';

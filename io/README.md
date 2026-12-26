@@ -46,3 +46,57 @@ See [docs/SQLITE.md](docs/SQLITE.md) for backends, the compatibility SQL subset,
 
 - [Testing](docs/TESTING.md)
 - [Contributing](CONTRIBUTING.md), [security](SECURITY.md), [changelog](CHANGELOG.md)
+
+
+## Parquet (hyparquet-inspired)
+
+Built-in **zero-dependency** Parquet reader internalized from [hyparquet](https://github.com/hyparam/hyparquet) (MIT).
+
+```js
+import {
+  ensureParquetAdapter,
+  readParquetBatches,
+  scanParquetBatches,
+  parquetReadObjects,
+  asyncBufferFromUrl,
+} from '@pymath/io';
+
+await ensureParquetAdapter(); // registers internal engine
+
+// From bytes:
+// for await (const batch of readParquetBatches(uint8, { columns: ['id'], rowStart: 0, rowEnd: 100 })) { ... }
+
+// Over HTTP with range requests:
+// const file = await asyncBufferFromUrl({ url: 'https://.../data.parquet' });
+// const rows = await parquetReadObjects({ file, columns: ['a', 'b'] });
+```
+
+| Adapter | Read | Write | Notes |
+| --- | --- | --- | --- |
+| `createInternalParquetAdapter()` | yes | no | hyparquet core, browser + Node |
+| `createParquetJsAdapter()` | yes | yes | optional `parquetjs-lite` |
+
+
+## HighTable data model
+
+Pure (no React) [HighTable](https://github.com/hyparam/hightable)-compatible DataFrames for virtualized UIs:
+
+```js
+import { arrayDataFrame, sortableDataFrame, fetchRows, parquetHighTable } from '@pymath/io';
+
+const df = sortableDataFrame(arrayDataFrame([
+  { id: 1, name: 'alpha' },
+  { id: 2, name: 'beta' },
+]));
+
+const page = await fetchRows(df, {
+  rowStart: 0,
+  rowEnd: 10,
+  orderBy: [{ column: 'name', direction: 'ascending' }],
+});
+
+// Parquet-backed (uses internalized hyparquet):
+// const pdf = await parquetHighTable(bytes);
+```
+
+Pass `df` into the React `<HighTable data={df} />` component from the `hightable` package when building a UI.

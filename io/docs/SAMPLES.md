@@ -56,3 +56,32 @@ console.log('native:', await isNativeSQLiteAvailable());
 ## Geometry + SQLite (GeoPackage path)
 
 GeoPackage vector I/O in `@pymath/geometry` routes all SQLite work through `@pymath/io/sqlite` — same adapter, native or compat backend.
+
+## Parquet via internalized hyparquet
+
+```js
+import {
+  ensureParquetAdapter,
+  readParquetBatches,
+  parquetMetadata,
+  asyncBufferFromBytes,
+} from '@pymath/io';
+
+await ensureParquetAdapter();
+
+// const bytes = await fetch(url).then(r => r.arrayBuffer());
+// const meta = await parquetMetadata(bytes);
+// for await (const batch of readParquetBatches(new Uint8Array(bytes), { columns: ['id', 'name'] })) {
+//   console.log(batch);
+// }
+```
+
+
+## HighTable viewport
+
+```js
+import { arrayDataFrame, fetchRows } from '@pymath/io';
+
+const df = arrayDataFrame(Array.from({ length: 1000 }, (_, i) => ({ i, x: i * 2 })));
+const window = await fetchRows(df, { rowStart: 100, rowEnd: 120 });
+```

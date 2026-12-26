@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.2.0
+
+- HighTable-compatible data model (`arrayDataFrame`, `sortableDataFrame`, `asyncDataFrame`, `parquetHighTable`, `fetchRows`) inspired by [hightable](https://github.com/hyparam/hightable) (MIT), no React dependency.
+
+
+## 2.1.0
+
+- Internalize [hyparquet](https://github.com/hyparam/hyparquet) (MIT) as zero-dep Parquet reader under `src/parquet/hy/`.
+- `createInternalParquetAdapter()`, `ensureParquetAdapter()`, `asyncBufferFromBytes` / URL helpers, `parquetReadObjects`, `parquetMetadata`.
+- `scanParquetBatches` falls back gracefully; internal adapter supports column + row projection and simple filters.
+
+
 ## 2.1.0
 
 - SQLite: prefer Node.js built-in `node:sqlite` when available; fall back to an internally maintained pure-JavaScript compatibility engine for older Node.js and browsers.

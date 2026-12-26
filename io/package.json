@@ -13,7 +13,8 @@
     "./node": "./src/node/io.js",
     "./sqlite": "./src/sqlite.js",
     "./parquet/hy": "./src/parquet/hy/index.js",
-    "./hightable": "./src/hightable.js"
+    "./hightable": "./src/hightable.js",
+    "./squirreling": "./src/squirreling.js"
   },
   "files": [
     "src",

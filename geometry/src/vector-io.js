@@ -161,7 +161,7 @@ function writeShapeRecord(g) {
   const type=shapeType(g.type); if (!type) throw new Error(`Shapefile does not support ${g.type}`);
   const coords = g.type==='Point' ? [g.coordinates] : g.type==='MultiPoint' ? g.coordinates : g.type==='LineString' ? g.coordinates : g.type==='MultiLineString' ? g.coordinates.flat() : g.type==='Polygon' ? g.coordinates.flat() : g.coordinates.flat(2);
   const parts = g.type==='LineString' || g.type==='Polygon' ? [g.coordinates] : g.type==='MultiLineString' ? g.coordinates : g.type==='MultiPolygon' ? g.coordinates.flat() : [];
-  const n=coords.length, np=parts.length, head=type===1?20:type===8?40:44+4*np+16*n, out=new Uint8Array(head), v=new DataView(out.buffer); v.setInt32(0,type,true);
+  const n=coords.length, np=parts.length, head=type===1?20:type===8?40+16*n:44+4*np+16*n, out=new Uint8Array(head), v=new DataView(out.buffer); v.setInt32(0,type,true);
   let p=4;
   if(type===1){v.setFloat64(p,coords[0][0],true);v.setFloat64(p+8,coords[0][1],true);return out;}
   const xs=coords.map(c=>c[0]),ys=coords.map(c=>c[1]); const box=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]; box.forEach((x,i)=>v.setFloat64(p+i*8,x,true)); p+=32;
@@ -181,8 +181,8 @@ function parseShapeRecord(b) {
 }
 function shpFiles(data, crs='EPSG:4326') {
   if (data.features.some(f => f.geometry?.type === 'MultiPolygon' || f.geometry?.type === 'GeometryCollection')) throw new Error('Shapefile writer currently supports Point, MultiPoint, LineString, MultiLineString, and Polygon geometries');
-  const types=data.features.map(f=>shapeType(f.geometry?.type??'Point')); const type=types.find(Boolean)??0;
-  if(types.some(t=>t!==type))throw new Error('Shapefile requires a single geometry family per file');
+  const types=data.features.map(f=>shapeType(f.geometry?.type)); const type=types.find(Boolean)??0;
+  if(types.some(t=>t!==0&&t!==type))throw new Error('Shapefile requires a single geometry family per file');
   const records=data.features.map(f=>writeShapeRecord(f.geometry));
   const all=data.features.flatMap(f=>{const g=f.geometry;if(!g)return[];return g.type==='Point'?[g.coordinates]:g.type==='MultiPoint'?g.coordinates:g.type==='LineString'?g.coordinates:g.type==='MultiLineString'?g.coordinates.flat():g.type==='Polygon'?g.coordinates.flat():g.coordinates.flat(2);});
   const xs=all.map(c=>c[0]),ys=all.map(c=>c[1]),box=all.length?[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]:[0,0,0,0];

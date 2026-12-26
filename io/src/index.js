@@ -2,6 +2,7 @@
 export * from './serialization.js';
 export * from './arrow.js';
 export * from './parquet.js';
+export * from './compression.js';
 export * as files from './files.js';
 export {
   openSQLiteDatabase,

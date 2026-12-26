@@ -51,3 +51,12 @@ pq.write_table(flat, out / 'py-encoded.parquet', row_group_size=50, compression=
 pq.write_table(flat, out / 'py-indexed.parquet', row_group_size=100, compression='snappy',
                use_dictionary=False, write_page_index=True, data_page_size=64, write_batch_size=10,
                bloom_filter_options={'id': True, 'name': True, 'score': True})
+
+# One file per codec (pyarrow writes LZ4 as LZ4_RAW; it cannot write the legacy Hadoop LZ4)
+for codec in ['snappy', 'gzip', 'brotli', 'zstd', 'lz4']:
+    pq.write_table(flat, out / f'py-codec-{codec}.parquet', row_group_size=100, compression=codec)
+
+# The same text as a bare stream of each codec
+text = ''.join(f'{i},row-{i:03d},the quick brown fox jumps over the lazy dog\n' for i in range(200)).encode()
+for codec, suffix in [('snappy', 'snappy'), ('lz4_raw', 'lz4raw'), ('zstd', 'zst'), ('gzip', 'gz'), ('brotli', 'br')]:
+    (out / f'py-text.{suffix}').write_bytes(pa.compress(text, codec=codec, asbytes=True))

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Parquet reads Gzip (also in browsers), Brotli, Zstandard, LZ4 and LZ4_RAW in addition to Snappy.
+- New `@pymath/io/compression`: `decompress`, `detectCompression`, `compressors`.
+- File loaders take a `compression` option; text and NPY loaders detect Gzip and Zstandard.
+
 ## 2.3.0
 
 - Internalize [Squirreling](https://github.com/hyparam/squirreling) (MIT) as zero-dep async SQL engine under `src/squirreling/hy/`.

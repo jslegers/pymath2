@@ -1,0 +1,15 @@
+This directory contains decompressors copied into the package so it keeps zero runtime dependencies.
+
+- brotli*.js, gzip*.js, lz4.js: hyparquet-compressors 1.1.5 (MIT, see LICENSE.hyparquet-compressors)
+  https://github.com/hyparam/hyparquet-compressors
+  - Brotli is adapted from https://github.com/foliojs/brotli.js (MIT, Devon Govett) and
+    Google's Brotli, including its static dictionary (Apache-2.0, see LICENSE.apache-2.0)
+  - gzip is adapted from https://github.com/101arrowz/fflate (MIT, Arjun Barrett)
+- zstd.js: fzstd 0.1.1 (MIT, see LICENSE.fzstd) https://github.com/101arrowz/fzstd
+
+Local changes:
+- brotli.js: fixed output being silently truncated when it outgrew the initial buffer;
+  decompressBrotli() now throws on a length mismatch; added brotliDecompress() for unknown sizes.
+- lz4.js: a block that decodes to fewer bytes than expected now throws instead of being zero-padded.
+
+Snappy uses ../../parquet/hy/snappy.js (pure JS) in place of the upstream WASM build.

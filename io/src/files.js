@@ -14,31 +14,38 @@ import {
   encodeDataFrameJSON,
   decodeDataFrameJSON,
 } from "./serialization.js";
+import { decompress, detectCompression } from "./compression.js";
 
-/** Read text from a File/Blob, string, or ArrayBuffer/TypedArray. */
-export async function readText(source, { encoding = "utf-8" } = {}) {
+/**
+ * Read text from a File/Blob, string, or ArrayBuffer/TypedArray.
+ * Gzip and Zstandard input is detected and decompressed; name other codecs in `compression`.
+ */
+export async function readText(source, { encoding = "utf-8", compression = "auto", outputLength } = {}) {
   if (typeof source === "string") return source;
-  if (source && typeof source.text === "function") return source.text();
-  if (source instanceof ArrayBuffer) return new TextDecoder(encoding).decode(source);
-  if (ArrayBuffer.isView(source)) {
-    return new TextDecoder(encoding).decode(
-      new Uint8Array(source.buffer, source.byteOffset, source.byteLength)
-    );
+  if (source && typeof source.text === "function") {
+    // Peek at the magic bytes so that uncompressed Blobs are still read with text()
+    if (typeof source.arrayBuffer !== "function") return source.text();
+    if (compression === "auto" && !detectCompression(await readBytes(source.slice(0, 4)))) return source.text();
+    if (compression === null) return source.text();
+  } else if (!(source instanceof ArrayBuffer) && !ArrayBuffer.isView(source)) {
+    throw new TypeError("readText expects a string, File/Blob, ArrayBuffer, or TypedArray");
   }
-  throw new TypeError("readText expects a string, File/Blob, ArrayBuffer, or TypedArray");
+  const bytes = await readBytes(source, { compression, outputLength });
+  return new TextDecoder(encoding).decode(bytes);
 }
 
-/** Read raw bytes (Uint8Array) from a File/Blob, ArrayBuffer, or TypedArray. */
-export async function readBytes(source) {
-  if (source instanceof Uint8Array) return source;
-  if (ArrayBuffer.isView(source)) {
-    return new Uint8Array(source.buffer, source.byteOffset, source.byteLength);
-  }
-  if (source instanceof ArrayBuffer) return new Uint8Array(source);
-  if (source && typeof source.arrayBuffer === "function") {
-    return new Uint8Array(await source.arrayBuffer());
-  }
-  throw new TypeError("readBytes expects a File/Blob, ArrayBuffer, or TypedArray");
+/**
+ * Read bytes (Uint8Array) from a File/Blob, ArrayBuffer, or TypedArray.
+ * Bytes are returned as stored unless `compression` is "auto" or a codec name.
+ */
+export async function readBytes(source, { compression = null, outputLength } = {}) {
+  let bytes;
+  if (source instanceof Uint8Array) bytes = source;
+  else if (ArrayBuffer.isView(source)) bytes = new Uint8Array(source.buffer, source.byteOffset, source.byteLength);
+  else if (source instanceof ArrayBuffer) bytes = new Uint8Array(source);
+  else if (source && typeof source.arrayBuffer === "function") bytes = new Uint8Array(await source.arrayBuffer());
+  else throw new TypeError("readBytes expects a File/Blob, ArrayBuffer, or TypedArray");
+  return compression === null ? bytes : decompress(bytes, compression, { outputLength });
 }
 
 /** Trigger a browser download for a Blob/text/Uint8Array (no-op return outside DOM). */
@@ -57,8 +64,8 @@ export function downloadBlob(data, filename, { mimeType = "application/octet-str
 }
 
 /** Python json.load()-style reader for plain JSON, pymath arrays, or DataFrames. */
-export async function loadJSON(source) {
-  const text = await readText(source);
+export async function loadJSON(source, options) {
+  const text = await readText(source, options);
   return JSON.parse(text);
 }
 
@@ -70,8 +77,8 @@ export function dumpJSON(value, { space = 2, filename = null } = {}) {
 }
 
 /** Python numpy.load()-style reader for .npy byte buffers or File/Blob objects. */
-export async function loadNPY(source) {
-  const bytes = await readBytes(source);
+export async function loadNPY(source, { compression = "auto", outputLength } = {}) {
+  const bytes = await readBytes(source, { compression, outputLength });
   return decodeNPY(bytes);
 }
 
@@ -83,8 +90,8 @@ export function saveNPY(arr, { filename = null } = {}) {
 }
 
 /** Python pandas.read_csv()-style reader from string, File/Blob, or bytes. */
-export async function loadCSV(source, options = {}) {
-  const text = await readText(source);
+export async function loadCSV(source, { compression, outputLength, ...options } = {}) {
+  const text = await readText(source, { compression, outputLength });
   return readCSV(text, options);
 }
 
@@ -96,8 +103,8 @@ export function saveCSV(df, { filename = null, ...options } = {}) {
   return text;
 }
 
-export async function loadArrayJSON(source) {
-  return decodeArrayJSON(await readText(source));
+export async function loadArrayJSON(source, options) {
+  return decodeArrayJSON(await readText(source, options));
 }
 
 export function saveArrayJSON(arr, { filename = null } = {}) {
@@ -106,8 +113,8 @@ export function saveArrayJSON(arr, { filename = null } = {}) {
   return text;
 }
 
-export async function loadDataFrameJSON(source) {
-  return decodeDataFrameJSON(await readText(source));
+export async function loadDataFrameJSON(source, options) {
+  return decodeDataFrameJSON(await readText(source, options));
 }
 
 export function saveDataFrameJSON(df, { filename = null, orient = "records" } = {}) {

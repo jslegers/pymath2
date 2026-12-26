@@ -119,3 +119,33 @@ See [docs/SQUIRRELING.md](docs/SQUIRRELING.md). The pure-JS engine is internaliz
 ## Dependencies
 
 `@pymath/io` has **no external runtime npm dependencies**. Parquet support is the internalized hyparquet engine under `src/parquet/hy` (MIT). Squirreling SQL is the internalized engine under `src/squirreling/hy` (MIT). SQLite uses `node:sqlite` when available, otherwise the pure-JS compat engine. Optional workspace packages (`@pymath/numpy`, `@pymath/pandas`) are used only when present in the monorepo for DataFrame/ndarray interop.
+
+## Compression
+
+The Parquet reader and `@pymath/io/compression` decompress Snappy, Gzip, Brotli, Zstandard, LZ4 and LZ4_RAW,
+the codecs of [hyparquet-compressors](https://github.com/hyparam/hyparquet-compressors). It is decompression
+only, in pure JavaScript with no dependencies. LZO is not supported.
+
+```js
+import assert from 'node:assert/strict';
+import { gzipSync, brotliCompressSync } from 'node:zlib';
+import { decompress } from '@pymath/io/compression';
+import { loadCSV } from '@pymath/io/files';
+
+const csv = new TextEncoder().encode('a,b\n1,2\n');
+
+// Gzip and Zstandard are detected from their magic bytes
+assert.equal(decompress(gzipSync(csv)).length, csv.length);
+assert.equal((await loadCSV(gzipSync(csv))).length, 1);
+
+// Brotli and Snappy must be named
+assert.equal((await loadCSV(brotliCompressSync(csv), { compression: 'brotli' })).length, 1);
+```
+
+LZ4 and LZ4_RAW blocks do not record their size, so pass `outputLength` as well.
+The `*File` loaders in `@pymath/io/node` accept the same options.
+
+`lz4` means the block formats used by Parquet, not the LZ4 *frame* format written by the `lz4` command-line
+tool; framed Snappy (`.sz`) is not supported either. There is no output size limit, so take care with
+untrusted input.
+

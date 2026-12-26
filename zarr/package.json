@@ -17,10 +17,11 @@
   "scripts": {
     "test": "node scripts/generate-api.mjs && node --test tests/unit/*.test.js tests/contract/*.test.js",
     "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.js\" --test-coverage-lines=68 --test-coverage-branches=62 --test-coverage-functions=68 tests/unit/*.test.js tests/contract/*.test.js",
-    "check": "node scripts/check-syntax.mjs",
+    "check": "node scripts/check-syntax.mjs && node scripts/check-dead-code.mjs --dir .",
     "docs": "node scripts/generate-api.mjs",
     "api:update": "UPDATE_API_SNAPSHOT=1 node --test tests/contract/api.test.js && node scripts/generate-api.mjs",
-    "pretest": "node scripts/generate-api.mjs"
+    "pretest": "node scripts/generate-api.mjs",
+    "dead-code": "node scripts/check-dead-code.mjs --dir ."
   },
   "engines": {
     "node": ">=20"

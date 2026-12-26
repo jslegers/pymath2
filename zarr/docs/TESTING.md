@@ -15,3 +15,8 @@ npm run api:update     # after an intentional API change
 ```
 
 Coverage floors are set just below the value measured at the split. Raise them as tests are added; they show what is exercised, not that results are correct.
+
+## Dead code
+
+`npm run dead-code` scans `src/` for unused private fields/methods (`#x`, `_x`). Default is warn; set `PYMATH_DEAD_CODE=error` to fail. See root `DEAD-CODE.md`.
+

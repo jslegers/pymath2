@@ -26,3 +26,8 @@ Coverage floors are set just below the value measured at the split. Raise them a
 3. The contract test `docs/API.md is regenerated from live exports`
 
 After changing public exports, run tests or commit as usual — API.md updates automatically.
+
+## Dead code
+
+`npm run dead-code` scans `src/` for unused private fields/methods (`#x`, `_x`). Default is warn; set `PYMATH_DEAD_CODE=error` to fail. See root `DEAD-CODE.md`.
+

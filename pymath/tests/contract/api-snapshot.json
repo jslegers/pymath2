@@ -1129,10 +1129,16 @@
   "xarray"
  ],
  "pymath/zarr": [
+  "FetchStore",
+  "Group",
+  "MapStore",
   "MemoryStore",
   "ZarrArray",
   "create",
+  "createGroup",
   "default",
+  "open",
+  "openAsync",
   "open_array",
   "zarr"
  ],

@@ -15,7 +15,7 @@
     "docs"
   ],
   "scripts": {
-    "test": "node --test tests/unit/*.test.js tests/contract/*.test.js",
+    "test": "node scripts/generate-api.mjs && node --test tests/unit/*.test.js tests/contract/*.test.js",
     "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.js\" --test-coverage-lines=68 --test-coverage-branches=62 --test-coverage-functions=68 tests/unit/*.test.js tests/contract/*.test.js",
     "check": "node scripts/check-syntax.mjs",
     "docs": "node scripts/generate-api.mjs",

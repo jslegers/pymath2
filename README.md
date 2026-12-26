@@ -2,28 +2,28 @@
 
 Each directory is a self-contained component with its own source, documentation, tests and CI workflow. Maintain them in one repository or in separate ones.
 
-| Repository | npm name | Contents |
-| --- | --- | --- |
-| `util` | `@pymath/util` | Shared error classes, an LRU cache and asynchronous timing helpers. |
-| `math` | `@pymath/math` | Python-math-style scalar functions, complex numbers, integration, interpolation, statistics and numeric tricks. |
-| `kernels` | `@pymath/kernels` | Typed-array kernels: CPU matrix multiplication, buffer helpers, memory pool, acceleration registry and backend selection. |
-| `storage` | `@pymath/storage` | Typed shared column storage with null masks, dtype promotion and worker transfer helpers. |
-| `numpy` | `@pymath/numpy` | NumPy-inspired n-dimensional arrays, linear algebra, FFT and masked arrays. |
-| `pandas` | `@pymath/pandas` | pandas-inspired Series and DataFrame, plus chunked CSV. |
-| `polars` | `@pymath/polars` | Polars-inspired lazy query and expression API. |
-| `io` | `@pymath/io` | Serialization and file I/O: JSON, NPY, CSV, Arrow and Parquet. |
-| `scipy` | `@pymath/scipy` | SciPy-inspired statistics, linear algebra, integration, optimization, interpolation, signal, spatial and special functions. |
-| `geometry` | `@pymath/geometry` | Computational geometry: primitives, polygons, topology, shapes, geodesics, SDFs and meshes. |
-| `sympy` | `@pymath/sympy` | SymPy-inspired symbolic expressions and exact rationals. |
-| `accel` | `@pymath/accel` | Optional acceleration: WebGPU, Rust/WebAssembly, CUDA adapter hooks, JIT tracing, device arrays, PyTorch-style tensors and JAX helpers. |
-| `vision` | `@pymath/vision` | Image generation: procedural noise, PNG encoding, Canvas helpers (frontend + backend). |
-| `zarr` | `@pymath/zarr` | Zarr-inspired chunked array storage and codecs. |
-| `dask` | `@pymath/dask` | Dask-inspired task graphs, delayed values and a local scheduler. |
-| `xarray` | `@pymath/xarray` | xarray-inspired labelled n-dimensional arrays. |
-| `distributed` | `@pymath/distributed` | Partitioned execution: distributed merge and group-by, HTTP transport, cluster registry, checkpoints and Raft. |
-| `runtime` | `@pymath/runtime` | Browser and Node.js worker pools and memory profiling. |
-| `interop` | `@pymath/interop` | Bridges between arrays, tables, shared storage and Python-style namespaces. |
-| `pymath` | `pymath` | The umbrella package: one install that re-exports every @pymath library under the familiar pymath import paths. |
+| Repository | npm name | Contents | API | Samples |
+| --- | --- | --- | --- | --- |
+| `util` | `@pymath/util` | Shared error classes, an LRU cache and asynchronous timing helpers. | [API](util/docs/API.md) | [Samples](util/docs/SAMPLES.md) |
+| `math` | `@pymath/math` | Python-math-style scalar functions, complex numbers, integration, interpolation, statistics and numeric tricks. | [API](math/docs/API.md) | [Samples](math/docs/SAMPLES.md) |
+| `kernels` | `@pymath/kernels` | Typed-array kernels: CPU matrix multiplication, buffer helpers, memory pool, acceleration registry and backend selection. | [API](kernels/docs/API.md) | [Samples](kernels/docs/SAMPLES.md) |
+| `storage` | `@pymath/storage` | Typed shared column storage with null masks, dtype promotion and worker transfer helpers. | [API](storage/docs/API.md) | [Samples](storage/docs/SAMPLES.md) |
+| `numpy` | `@pymath/numpy` | NumPy-inspired n-dimensional arrays, linear algebra, FFT and masked arrays. | [API](numpy/docs/API.md) | [Samples](numpy/docs/SAMPLES.md) |
+| `pandas` | `@pymath/pandas` | pandas-inspired Series and DataFrame, plus chunked CSV. | [API](pandas/docs/API.md) | [Samples](pandas/docs/SAMPLES.md) |
+| `polars` | `@pymath/polars` | Polars-inspired lazy query and expression API. | [API](polars/docs/API.md) | [Samples](polars/docs/SAMPLES.md) |
+| `io` | `@pymath/io` | Serialization and file I/O: JSON, NPY, CSV, Arrow and Parquet. | [API](io/docs/API.md) | [Samples](io/docs/SAMPLES.md) |
+| `scipy` | `@pymath/scipy` | SciPy-inspired statistics, linear algebra, integration, optimization, interpolation, signal, spatial and special functions. | [API](scipy/docs/API.md) | [Samples](scipy/docs/SAMPLES.md) |
+| `geometry` | `@pymath/geometry` | Computational geometry: primitives, polygons, topology, shapes, geodesics, SDFs and meshes. | [API](geometry/docs/API.md) | [Samples](geometry/docs/SAMPLES.md) |
+| `sympy` | `@pymath/sympy` | SymPy-inspired symbolic expressions and exact rationals. | [API](sympy/docs/API.md) | [Samples](sympy/docs/SAMPLES.md) |
+| `accel` | `@pymath/accel` | Optional acceleration: WebGPU, Rust/WebAssembly, CUDA adapter hooks, JIT tracing, device arrays, PyTorch-style tensors and JAX helpers. | [API](accel/docs/API.md) | [Samples](accel/docs/SAMPLES.md) |
+| `vision` | `@pymath/vision` | Image generation: procedural noise, PNG encoding, Canvas helpers (frontend + backend). | [API](vision/docs/API.md) | [Samples](vision/docs/SAMPLES.md) |
+| `zarr` | `@pymath/zarr` | Zarr-inspired chunked array storage and codecs. | [API](zarr/docs/API.md) | [Samples](zarr/docs/SAMPLES.md) |
+| `dask` | `@pymath/dask` | Dask-inspired task graphs, delayed values and a local scheduler. | [API](dask/docs/API.md) | [Samples](dask/docs/SAMPLES.md) |
+| `xarray` | `@pymath/xarray` | xarray-inspired labelled n-dimensional arrays. | [API](xarray/docs/API.md) | [Samples](xarray/docs/SAMPLES.md) |
+| `distributed` | `@pymath/distributed` | Partitioned execution: distributed merge and group-by, HTTP transport, cluster registry, checkpoints and Raft. | [API](distributed/docs/API.md) | [Samples](distributed/docs/SAMPLES.md) |
+| `runtime` | `@pymath/runtime` | Browser and Node.js worker pools and memory profiling. | [API](runtime/docs/API.md) | [Samples](runtime/docs/SAMPLES.md) |
+| `interop` | `@pymath/interop` | Bridges between arrays, tables, shared storage and Python-style namespaces. | [API](interop/docs/API.md) | [Samples](interop/docs/SAMPLES.md) |
+| `pymath` | `pymath` | The umbrella package: one install that re-exports every @pymath library under the familiar pymath import paths. | [API](pymath/docs/API.md) | [Samples](pymath/docs/SAMPLES.md) |
 
 ## Dependencies and publish order
 

@@ -9,6 +9,21 @@ import { readPlain } from './plain.js'
 import { getMaxDefinitionLevel, getMaxRepetitionLevel, isFlatColumn } from './schema.js'
 import { snappyUncompress } from './snappy.js'
 
+/** Sync gzip decompress using node:zlib when available (cross-platform Node). */
+function gunzipSync(compressedBytes, uncompressed_page_size) {
+  try {
+    // Dynamic require-style via process.getBuiltinModule if present (Node 22+), else skip
+    const zlib = globalThis.process?.getBuiltinModule?.('node:zlib')
+    if (zlib?.gunzipSync) {
+      const out = zlib.gunzipSync(Buffer.from(compressedBytes))
+      return new Uint8Array(out.buffer, out.byteOffset, out.byteLength)
+    }
+  } catch {
+    /* fall through */
+  }
+  throw new Error('parquet GZIP codec requires node:zlib (Node.js)')
+}
+
 /**
  * Read a data page from uncompressed reader.
  *
@@ -125,6 +140,9 @@ export function decompressPage(compressedBytes, uncompressed_page_size, codec, c
   } else if (codec === 'SNAPPY') {
     page = new Uint8Array(uncompressed_page_size)
     snappyUncompress(compressedBytes, page)
+  } else if (codec === 'GZIP' || codec === 'GZIP_CODEC' || codec === 2) {
+    // Prefer Node zlib; fall back to global DecompressionStream is async-only so skip
+    page = gunzipSync(compressedBytes, uncompressed_page_size)
   } else {
     throw new Error(`parquet unsupported compression codec: ${codec}`)
   }

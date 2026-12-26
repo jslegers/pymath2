@@ -128,7 +128,7 @@ Execute partition tasks with retry and optional local fallback.
 
 ## Module `src/science/distributed-runtime.js`
 
-Multi-host partition transport and adaptive scheduling primitives (Node 20+ / modern browsers).
+Multi-host partition transport and adaptive scheduling primitives (Node 24+ / modern browsers).
 
 ### Exports
 
@@ -146,7 +146,7 @@ Multi-host partition transport and adaptive scheduling primitives (Node 20+ / mo
 
 #### `createHttpPartitionTransport`
 
-Multi-host partition transport and adaptive scheduling primitives (Node 20+ / modern browsers). */ const stable = value => JSON.stringify(value, (_k, v) => ArrayBuffer.isView(v) ? { __typed: v.constructor.name, data: Array.from(v) } : v); const digest = value => { const text = stable(value); let h = 2166136261; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); } return `${(h >>> 0).toString(16).padStart(8, '0')}-${text.length}`; }; /** HTTP transport for a pool of remote partition workers. Endpoints accept POST /execute.
+Multi-host partition transport and adaptive scheduling primitives (Node 24+ / modern browsers). */ const stable = value => JSON.stringify(value, (_k, v) => ArrayBuffer.isView(v) ? { __typed: v.constructor.name, data: Array.from(v) } : v); const digest = value => { const text = stable(value); let h = 2166136261; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); } return `${(h >>> 0).toString(16).padStart(8, '0')}-${text.length}`; }; /** HTTP transport for a pool of remote partition workers. Endpoints accept POST /execute.
 
 #### `createPartitionWorkerHandler`
 

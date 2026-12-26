@@ -30,6 +30,6 @@
     "oracle": "python3 tests/python/cpython-oracle.py"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=24"
   }
 }

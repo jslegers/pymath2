@@ -12,7 +12,7 @@ npm install @pymath/geometry
 
 This works once the package is published. Before that, npm reports that it is not in the registry: use the workspace or local tarballs described in the repository documentation.
 
-Requires Node.js 20 or newer, or a modern browser with ES modules. Browsers need a bundler or an import map to resolve package names.
+Requires Node.js 24 or newer, or a modern browser with ES modules. Browsers need a bundler or an import map to resolve package names.
 
 ## Quick start
 
@@ -103,3 +103,32 @@ assert.equal(ups.hemisphere, 'N');
 - [geometry](docs/guides/geometry.md), carried over from pymath 1.x.
 - [Testing](docs/TESTING.md)
 - [Contributing](CONTRIBUTING.md), [security](SECURITY.md), [changelog](CHANGELOG.md)
+
+
+## Spatial indexing and time-sampled data
+
+The geometry package also exposes dependency-free utilities based on reusable
+algorithms represented in the supplied `Source.zip` Core and DataSources
+modules. These are native pymath2 implementations, not a bundled Cesium runtime.
+
+```js
+import {
+  mortonEncode2D, mortonDecode2D, GeographicTilingScheme,
+  BinaryHeap, SampledProperty, linearInterpolate
+} from '@pymath/geometry';
+
+const code = mortonEncode2D(120, 450);
+const [x, y] = mortonDecode2D(code);
+
+const tiles = new GeographicTilingScheme();
+const tile = tiles.positionToTileXY([4.35, 50.85], 8);
+
+const samples = new SampledProperty();
+samples.addSample(0, 10).addSample(10, 30);
+const value = samples.getValue(5); // 20
+```
+
+Added capabilities include 2D/3D Morton encoding, a comparator-driven binary
+min-heap, geographic quadtree tile addressing, geographic bounds, linear,
+cubic-Hermite and Lagrange interpolation, and mutable time-sampled scalar or
+vector properties with configurable extrapolation.

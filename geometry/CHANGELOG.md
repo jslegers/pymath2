@@ -1,3 +1,7 @@
+## Unreleased
+
+- Added Morton spatial encoding, a binary heap, geographic quadtree tiling, geographic bounds, interpolation algorithms, and time-sampled properties based on reusable concepts from the supplied Core/DataSources sources.
+
 # Changelog
 
 ## Unreleased

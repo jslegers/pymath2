@@ -9,7 +9,7 @@
 
 ```sh
 npm test               # all Node layers
-npm run test:coverage  # with coverage floors (Node 22.8+)
+npm run test:coverage  # with coverage floors (Node 24+)
 npm run check          # syntax
 npm run api:update     # after an intentional API change
 ```

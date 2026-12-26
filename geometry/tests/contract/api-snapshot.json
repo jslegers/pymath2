@@ -1,12 +1,14 @@
 {
  "@pymath/geometry": [
   "Arc2D",
+  "BinaryHeap",
   "Bounds2D",
   "Circle2D",
   "ComplexPolygon2D",
   "ELLIPSOIDS",
   "Ellipse2D",
   "GeoPolygon",
+  "GeographicTilingScheme",
   "Geometry",
   "GeometryCollection",
   "LineSegment",
@@ -23,6 +25,7 @@
   "Polyline2D",
   "Quaternion",
   "SDF",
+  "SampledProperty",
   "Vector2",
   "Vector3",
   "asGeometry",
@@ -34,6 +37,7 @@
   "convexHull",
   "covers",
   "crossTrackDistance",
+  "cubicHermiteInterpolate",
   "disjoint",
   "distance",
   "ecefToGeodetic",
@@ -45,6 +49,7 @@
   "fromWebMercator",
   "geodeticToECEF",
   "geodeticToENU",
+  "geographicBounds",
   "geometryArea",
   "geometryBounds",
   "geometryBuffer",
@@ -61,9 +66,15 @@
   "isConvex",
   "isSimple",
   "isValid",
+  "lagrangeInterpolate",
   "lineInterpolatePoint",
   "lineLocatePoint",
+  "linearInterpolate",
   "meridionalRadius",
+  "mortonDecode2D",
+  "mortonDecode3D",
+  "mortonEncode2D",
+  "mortonEncode3D",
   "nearestPoints",
   "offsetPolygon",
   "orient",
@@ -215,5 +226,20 @@
   "snap",
   "touches",
   "within"
+ ],
+ "@pymath/geometry/spatial": [
+  "BinaryHeap",
+  "GeographicTilingScheme",
+  "geographicBounds",
+  "mortonDecode2D",
+  "mortonDecode3D",
+  "mortonEncode2D",
+  "mortonEncode3D"
+ ],
+ "@pymath/geometry/temporal": [
+  "SampledProperty",
+  "cubicHermiteInterpolate",
+  "lagrangeInterpolate",
+  "linearInterpolate"
  ]
 }

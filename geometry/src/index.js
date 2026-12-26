@@ -26,3 +26,6 @@ export {
   orient, buffer as geometryBuffer, boundary, envelope, representativePoint,
   reverse, segmentize, snap, isCCW
 } from './shapely.js';
+
+export * from './spatial.js';
+export * from './temporal.js';

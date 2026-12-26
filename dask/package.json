@@ -24,6 +24,6 @@
     "@pymath/zarr": "^2.0.0"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=24"
   }
 }

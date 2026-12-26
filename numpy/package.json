@@ -18,12 +18,13 @@
     "docs"
   ],
   "scripts": {
-    "test": "node --test tests/unit/*.test.js tests/contract/*.test.js",
-    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.js\" --test-coverage-lines=79 --test-coverage-branches=70 --test-coverage-functions=81 tests/unit/*.test.js tests/contract/*.test.js",
+    "test": "node scripts/generate-api.mjs && node --test tests/unit/*.test.js tests/contract/*.test.js",
+    "test:coverage": "node scripts/generate-api.mjs && node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.js\" --test-coverage-lines=79 --test-coverage-branches=70 --test-coverage-functions=81 tests/unit/*.test.js tests/contract/*.test.js",
     "check": "node scripts/check-syntax.mjs",
     "docs": "node scripts/generate-api.mjs",
     "api:update": "UPDATE_API_SNAPSHOT=1 node --test tests/contract/api.test.js && node scripts/generate-api.mjs",
-    "test:fuzz": "node scripts/differential-fuzz.js"
+    "test:fuzz": "node scripts/generate-api.mjs && node scripts/differential-fuzz.js",
+    "pretest": "node scripts/generate-api.mjs"
   },
   "dependencies": {
     "@pymath/kernels": "^2.0.0",

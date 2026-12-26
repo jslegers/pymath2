@@ -2,20 +2,22 @@
 
 ## pre-commit
 
-Located at `.githooks/pre-commit`. Enabled by `npm install` via
-`scripts/install-hooks.mjs` (`core.hooksPath=.githooks`).
+`.githooks/pre-commit` (enabled via `npm install` → `scripts/install-hooks.mjs`).
 
-On every commit it:
+On every commit:
 
-1. Runs `npm run docs` in each component that has `scripts/generate-api.mjs`
-   and a `docs` script, regenerating `docs/API.md` from live exports.
-2. Stages any updated `docs/API.md` files so they are included in the commit.
-3. Runs `npm run check` and `npm test` across the monorepo.
+1. **Regenerate `docs/API.md`** in each component that has `scripts/generate-api.mjs`
+2. **Stage** the updated files so API docs cannot be committed stale
+3. Run `npm run check` and `npm test`
 
-Skip with `git commit --no-verify` (not recommended for export changes).
+Skip only with `git commit --no-verify`.
 
-If you installed with `--ignore-scripts`:
+## Package-level guarantees
 
-```sh
-git config core.hooksPath .githooks
-```
+Each component that publishes an API reference also:
+
+- Defines `"pretest": "node scripts/generate-api.mjs"` so **every `npm test` rewrites `docs/API.md`**
+- Runs the same generator at the start of the `test` script
+- Has a contract test that regenerates `docs/API.md` from live exports
+
+Hand-editing `docs/API.md` is unsupported; it will be overwritten on the next test or commit.

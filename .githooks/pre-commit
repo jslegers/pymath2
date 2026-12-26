@@ -1,26 +1,36 @@
 #!/bin/sh
 set -e
 
-# Regenerate every component's docs/API.md from live exports so commits never
-# ship a stale API reference. Skip the whole hook with: git commit --no-verify
-echo "pre-commit: regenerating API docs from exports"
-root="$(git rev-parse --show-toplevel)"
+# API.md is generated from exports — never hand-edited, never left stale.
+# This hook regenerates every component's docs/API.md and stages the result.
+echo "pre-commit: regenerating API.md from package exports"
+root="$(git rev-parse --show-toplevel 2>/dev/null)" || root="."
 cd "$root"
 
 updated=""
+failed=""
 for dir in */; do
   name="${dir%/}"
   [ -f "$name/package.json" ] || continue
   [ -f "$name/scripts/generate-api.mjs" ] || continue
-  if node -e "const p=require('./$name/package.json'); process.exit(p.scripts && p.scripts.docs ? 0 : 1)"; then
+  if node -e "const p=require('./$name/package.json'); process.exit(p.scripts && (p.scripts.docs || p.scripts.pretest) ? 0 : 1)" 2>/dev/null; then
     echo "  docs: $name"
-    (cd "$name" && npm run docs)
-    if [ -f "$name/docs/API.md" ]; then
-      git add -- "$name/docs/API.md"
-      updated="$updated $name"
+    if (cd "$name" && npm run docs); then
+      if [ -f "$name/docs/API.md" ]; then
+        git add -- "$name/docs/API.md" 2>/dev/null || true
+        updated="$updated $name"
+      fi
+    else
+      echo "  ERROR: docs generation failed for $name" >&2
+      failed="$failed $name"
     fi
   fi
 done
+
+if [ -n "$failed" ]; then
+  echo "pre-commit: API.md generation failed for:$failed" >&2
+  exit 1
+fi
 if [ -n "$updated" ]; then
   echo "pre-commit: staged API.md for:$updated"
 else

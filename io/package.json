@@ -19,14 +19,15 @@
     "benchmarks"
   ],
   "scripts": {
-    "test": "node --test tests/unit/*.test.js tests/contract/*.test.js",
-    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.js\" --test-coverage-lines=61 --test-coverage-branches=68 --test-coverage-functions=67 tests/unit/*.test.js tests/contract/*.test.js",
+    "test": "node scripts/generate-api.mjs && node --test tests/unit/*.test.js tests/contract/*.test.js",
+    "test:coverage": "node scripts/generate-api.mjs && node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.js\" --test-coverage-lines=61 --test-coverage-branches=68 --test-coverage-functions=67 tests/unit/*.test.js tests/contract/*.test.js",
     "check": "node scripts/check-syntax.mjs",
     "docs": "node scripts/generate-api.mjs",
     "api:update": "UPDATE_API_SNAPSHOT=1 node --test tests/contract/api.test.js && node scripts/generate-api.mjs",
     "bench": "node benchmarks/sqlite-bench.mjs",
     "bench:check": "node benchmarks/sqlite-bench.mjs --check",
-    "bench:update": "node benchmarks/sqlite-bench.mjs --update-baseline"
+    "bench:update": "node benchmarks/sqlite-bench.mjs --update-baseline",
+    "pretest": "node scripts/generate-api.mjs"
   },
   "dependencies": {
     "@pymath/numpy": "^2.0.0",

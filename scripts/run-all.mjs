@@ -31,14 +31,26 @@ function diagnostics(output) {
   const selected = [];
   const seen = new Set();
   const add = line => { const s = line.trimEnd(); if (s && !seen.has(s)) { seen.add(s); selected.push(s); } };
-  // Preserve TAP failure blocks, stack traces, and npm lifecycle details.
+  // Preserve TAP failure blocks, assertion diffs, stack traces, and npm lifecycle details.
   for (let i = 0; i < lines.length; i++) {
-    if (/^not ok \d+ - /.test(lines[i]) || /^(?:npm error|Error:|TypeError:|RangeError:|SyntaxError:|AssertionError|# Error:)/i.test(lines[i])) {
-      for (let j = Math.max(0, i - 1); j < Math.min(lines.length, i + 18); j++) add(lines[j]);
+    const line = lines[i];
+    if (
+      /^not ok \d+ - /.test(line) ||
+      /^\s+error: /.test(line) ||
+      /^\s+code: /.test(line) ||
+      /^\s+stack: /.test(line) ||
+      /^(?:npm error|Error:|TypeError:|RangeError:|SyntaxError:|AssertionError|# Error:)/i.test(line) ||
+      /ERR_[A-Z0-9_]+/.test(line) ||
+      /AssertionError/.test(line) ||
+      /Expected values to be/.test(line) ||
+      /Public exports changed/.test(line) ||
+      /docs\/API\.md is stale/.test(line)
+    ) {
+      for (let j = Math.max(0, i - 2); j < Math.min(lines.length, i + 40); j++) add(lines[j]);
     }
   }
-  if (!selected.length) for (const line of lines.slice(-35)) add(line);
-  return selected.slice(-100);
+  if (!selected.length) for (const line of lines.slice(-50)) add(line);
+  return selected.slice(-200);
 }
 
 for (const name of components) {
@@ -101,7 +113,15 @@ if (coverageTask) {
 const failed = results.filter(r => !r.ok);
 if (failed.length) {
   console.error(`\n${failed.length}/${results.length} component checks failed for "${task}".`);
-  console.error(`Re-run one component: npm run ${task} --workspace @pymath/${failed[0].name}`);
+  console.error(`Failed components: ${failed.map(r => r.name).join(', ')}`);
+  for (const r of failed) {
+    console.error(`\n--- ${r.name}: npm run ${task} (cwd: ${r.name}/) ---`);
+    if (r.spawnError) console.error(`Spawn error: ${r.spawnError}`);
+    console.error(`Process exited with code ${r.status ?? 'unknown'}${r.signal ? ` signal ${r.signal}` : ''}`);
+    for (const line of r.diagnostics) console.error(line);
+  }
+  console.error(`\nRe-run one component: npm run ${task} --workspace @pymath/${failed[0].name}`);
+  console.error(`Or: npm run ${task} -w ${failed[0].name}`);
 }
 if (process.env.GITHUB_STEP_SUMMARY) {
   let summary = `### npm run ${task}\n\n${table}\n`;

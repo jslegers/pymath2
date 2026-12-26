@@ -21,3 +21,11 @@ Each component that publishes an API reference also:
 - Has a contract test that regenerates `docs/API.md` from live exports
 
 Hand-editing `docs/API.md` is unsupported; it will be overwritten on the next test or commit.
+
+## Umbrella package (`pymath`)
+
+The `pymath` package re-exports every component. Its `docs/API.md` is large and changes whenever a leaf package adds exports. It is covered by the same pipeline:
+
+1. `pymath/scripts/generate-api.mjs` via `npm run docs` / `pretest`
+2. Contract test that rewrites `docs/API.md` before asserting
+3. Monorepo pre-commit (any `*/scripts/generate-api.mjs`, including `pymath/`)

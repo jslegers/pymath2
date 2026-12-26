@@ -25,6 +25,15 @@ Each directory is a self-contained component with its own source, documentation,
 | `interop` | `@pymath/interop` | Bridges between arrays, tables, shared storage and Python-style namespaces. | [API](interop/docs/API.md) | [Samples](interop/docs/SAMPLES.md) |
 | `pymath` | `pymath` | The umbrella package: one install that re-exports every @pymath library under the familiar pymath import paths. | [API](pymath/docs/API.md) | [Samples](pymath/docs/SAMPLES.md) |
 
+
+## Documentation
+
+- **Umbrella API reference:** [pymath/docs/API.md](pymath/docs/API.md) — full surface re-exported by the `pymath` package (always regenerated from live exports).
+- **Umbrella samples:** [pymath/docs/SAMPLES.md](pymath/docs/SAMPLES.md)
+- Per-component `docs/API.md` and `docs/SAMPLES.md` are linked in the table above.
+
+`docs/API.md` files are **generated** (`npm run docs` / `pretest` / pre-commit). Do not edit them by hand.
+
 ## Dependencies and publish order
 
 Publish from top to bottom; each package depends only on packages listed above it.

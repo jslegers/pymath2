@@ -1,25 +1,33 @@
 /**
  * WebAssembly-backed numeric kernels for @pymath/polars.
- * Embeds a minimal internal sum_f64 module (no external deps).
- * Falls back to the pure-JS engine if WebAssembly is unavailable or init fails.
+ * Embeds a minimal internal sum_f64 module (no external packages).
  */
-
 import * as js from './js-engine.js';
 import { hasWebAssembly } from './detect.js';
 
 export const name = 'wasm';
 
+// minimal (ptr,len)->f64 sum kernel, base64-encoded
 const WASM_B64 = 'AGFzbQEAAAABBwFgAn9/AXwDAgEABQMBAAEHFAIGbWVtb3J5AgAHc3VtX2Y2NAAACjABLgIBfwF8AkADQCACIAFPDQEgACACQQN0aisDACADoCEDIAJBAWohAgwACwsgAws=';
 
 let ready = null;
 let exports_ = null;
 
-function decodeB64(b64) {
-  if (typeof Buffer !== 'undefined') return new Uint8Array(Buffer.from(b64, 'base64'));
+/** @internal exported for coverage of browser atob path */
+export function decodeB64(b64) {
+  if (typeof Buffer !== 'undefined' && Buffer?.from) {
+    return new Uint8Array(Buffer.from(b64, 'base64'));
+  }
   const bin = atob(b64);
   const out = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
   return out;
+}
+
+/** @internal reset module state between tests */
+export function __resetForTests() {
+  ready = null;
+  exports_ = null;
 }
 
 export async function init() {
@@ -51,18 +59,13 @@ function writeF64(values) {
   const n = values.length;
   const mem = ensurePages(n * 8);
   const view = new Float64Array(mem.buffer, 0, n);
-  for (let i = 0; i < n; i++) {
-    const v = values[i];
-    view[i] = v == null || (typeof v === 'number' && Number.isNaN(v)) ? 0 : Number(v);
-  }
-  // Track nulls for correct count
   let count = 0;
-  let nullSumAdjust = 0;
   for (let i = 0; i < n; i++) {
     const v = values[i];
     if (v == null || (typeof v === 'number' && Number.isNaN(v))) {
-      // already 0 in buffer
+      view[i] = 0;
     } else {
+      view[i] = Number(v);
       count++;
     }
   }

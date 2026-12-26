@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node-version: [20, 22, 24]
+        node-version: [18, 20, 22, 24]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,3 +42,47 @@ jobs:
       - if: matrix.node-version == 22
         run: npm run test:coverage
         working-directory: io
+
+  sqlite-bench:
+    name: SQLite performance regression
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: io
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/pymath-kernels
+          path: kernels
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/pymath-math
+          path: math
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/pymath-numpy
+          path: numpy
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/pymath-pandas
+          path: pandas
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: echo '{"private":true,"workspaces":["*"]}' > package.json && npm install
+      - name: Run SQLite benchmarks with regression thresholds
+        working-directory: io
+        run: npm run bench:check
+        env:
+          PYMATH_SQLITE_WARN_RATIO: '1.5'
+          PYMATH_SQLITE_FAIL_RATIO: '2.5'
+      - name: Emit JSON report
+        if: always()
+        working-directory: io
+        run: node benchmarks/sqlite-bench.mjs --json > sqlite-bench.json || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: io-sqlite-bench-${{ github.run_id }}
+          path: io/sqlite-bench.json
+          if-no-files-found: ignore

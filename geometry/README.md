@@ -12,7 +12,7 @@ npm install @pymath/geometry
 
 This works once the package is published. Before that, npm reports that it is not in the registry: use the workspace or local tarballs described in the repository documentation.
 
-Requires Node.js 20 or newer, or a modern browser with ES modules. Browsers need a bundler or an import map to resolve package names.
+Core geometry operations and Shapefile byte codecs support Node.js and modern browsers. GeoPackage operations require Node.js >=22.5 because they use the built-in `node:sqlite` engine through `@pymath/io`.
 
 ## Quick start
 
@@ -38,7 +38,7 @@ assert.ok(square);
 
 ## Vector file I/O (GeoPackage and Shapefile)
 
-The `@pymath/geometry/vector-io` entry point reads and writes GeoJSON FeatureCollections using JavaScript in Node.js and modern browsers. It has no Python, Fiona, GDAL, or subprocess dependency. GeoPackage SQLite operations use the general-purpose `@pymath/io` SQLite storage API; `sql.js` is a dependency of `@pymath/io`, not of `@pymath/geometry`.
+The `@pymath/geometry/vector-io` entry point reads and writes GeoJSON FeatureCollections using JavaScript. Shapefile byte APIs also work in modern browsers. GeoPackage operations use the general-purpose `@pymath/io` SQLite storage API backed by Node.js `node:sqlite` (Node >=22.5). There is no Python, Fiona, GDAL, subprocess, or `sql.js` runtime dependency.
 
 ```js
 import { readVector, writeVector, listVectorLayers } from '@pymath/geometry/vector-io';
@@ -52,9 +52,9 @@ const featureCollection = { type: 'FeatureCollection', features: [] };
 // const shapeData = await readVector('./cities.shp');
 ```
 
-In browsers, pass GeoPackage bytes (`Uint8Array`, `ArrayBuffer`, or `Blob`) and set `format: 'gpkg'` when the source is not a path. Shapefiles are multi-file datasets: pass `{ shp, dbf, prj }` byte parts to read, and `writeVector({ format: 'shp' }, collection)` returns the component byte arrays. The caller can save those parts or package them into a ZIP.
+GeoPackage reads and writes are Node.js-only. Shapefiles are multi-file datasets: pass `{ shp, dbf, prj }` byte parts to read, and `writeVector({ format: 'shp' }, collection)` returns the component byte arrays. The caller can save those parts or package them into a ZIP.
 
-Shapefile output supports Point, MultiPoint, LineString, MultiLineString and Polygon (XY coordinates); DBF attribute names are limited to 10 characters by the format. GeoPackage supports the GeoJSON geometry types in 2D and stores CRS identifiers. Coordinate reprojection is not performed: coordinates must already be in the requested CRS. GeoPackage browser and Node reads/writes are asynchronous because SQLite initialization is asynchronous.
+Shapefile output supports Point, MultiPoint, LineString, MultiLineString and Polygon (XY coordinates); DBF attribute names are limited to 10 characters by the format. GeoPackage supports the GeoJSON geometry types in 2D and stores CRS identifiers. Coordinate reprojection is not performed: coordinates must already be in the requested CRS. GeoPackage reads and writes are asynchronous because the SQLite adapter stages database files in a temporary directory.
 
 ## Shapely-inspired planar geometry
 

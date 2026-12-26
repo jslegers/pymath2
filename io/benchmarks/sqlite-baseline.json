@@ -1,0 +1,57 @@
+{
+  "generatedAt": "2026-12-26T16:08:33.634Z",
+  "node": "v24.15.0",
+  "platform": "linux",
+  "warnRatio": 1.5,
+  "failRatio": 2.5,
+  "results": [
+    {
+      "label": "native:create+close",
+      "iterations": 100,
+      "ms": 70.80955200000608,
+      "perOpMs": 0.7080955200000608
+    },
+    {
+      "label": "native:ddl+insert100",
+      "iterations": 40,
+      "ms": 2165.808555999989,
+      "perOpMs": 54.145213899999725
+    },
+    {
+      "label": "native:select-star",
+      "iterations": 50,
+      "ms": 1484.2059390000068,
+      "perOpMs": 29.684118780000134
+    },
+    {
+      "label": "native:export-roundtrip",
+      "iterations": 25,
+      "ms": 52.10040000001027,
+      "perOpMs": 2.084016000000411
+    },
+    {
+      "label": "compat:create+close",
+      "iterations": 100,
+      "ms": 0.15705399999569636,
+      "perOpMs": 0.0015705399999569635
+    },
+    {
+      "label": "compat:ddl+insert100",
+      "iterations": 40,
+      "ms": 14.805520000008983,
+      "perOpMs": 0.37013800000022457
+    },
+    {
+      "label": "compat:select-star",
+      "iterations": 50,
+      "ms": 9.947661999991396,
+      "perOpMs": 0.19895323999982792
+    },
+    {
+      "label": "compat:export-roundtrip",
+      "iterations": 25,
+      "ms": 0.8215179999970132,
+      "perOpMs": 0.03286071999988053
+    }
+  ]
+}

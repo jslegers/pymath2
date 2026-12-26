@@ -12,7 +12,7 @@ npm install @pymath/io
 
 This works once the package is published. Before that, npm reports that it is not in the registry: use the workspace or local tarballs described in the repository documentation.
 
-Requires Node.js 20 or newer, or a modern browser with ES modules. Browsers need a bundler or an import map to resolve package names.
+Core serialization and file APIs support Node.js and modern browsers. The `@pymath/io/sqlite` API uses Node.js built-in `node:sqlite` when available (Node ≥22.5) and falls back to an internal pure-JavaScript compatibility engine on older Node.js and in browsers. No external SQLite packages are required at runtime. Browsers need a bundler or an import map to resolve package names.
 
 ## Quick start
 
@@ -28,13 +28,17 @@ assert.deepEqual(restored.toArray(), [[1, 2], [3, 4]]);
 
 ## Import paths
 
-`@pymath/io`, `@pymath/io/serialization`, `@pymath/io/arrow`, `@pymath/io/parquet`, `@pymath/io/files`, `@pymath/io/node`
+`@pymath/io`, `@pymath/io/serialization`, `@pymath/io/arrow`, `@pymath/io/parquet`, `@pymath/io/files`, `@pymath/io/node`, `@pymath/io/sqlite`
 
 ## Dependencies
 
-- Uses: `@pymath/numpy`, `@pymath/pandas`.
+- Runtime dependencies: `@pymath/numpy`, `@pymath/pandas`. SQLite uses Node's built-in `node:sqlite` when available, otherwise an internal pure-JS engine; `sql.js` is a workspace dev dependency used only for tests and is never shipped.
 - Used by: `@pymath/interop`, `pymath`.
 - Optional peers: `apache-arrow` for Arrow IPC and `parquetjs-lite` for Parquet.
+
+## SQLite
+
+See [docs/SQLITE.md](docs/SQLITE.md) for backends, the compatibility SQL subset, routing rules for GeoPackage consumers, and performance regression benchmarks (`npm run bench` / `bench:check` / `bench:update`).
 
 ## Documentation
 

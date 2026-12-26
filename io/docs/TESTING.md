@@ -2,16 +2,25 @@
 
 | Layer | Location | What it protects |
 | --- | --- | --- |
-| Behaviour | `tests/unit/` | Numerical and API behaviour, carried over from pymath 1.x. |
+| Behaviour | `tests/unit/` | Numerical and API behaviour, including both SQLite backends. |
 | Export contract | `tests/contract/api.test.js` | Accidental additions or removals, and a stale API reference. |
 | Boundaries | `tests/contract/boundaries.test.js` | Undeclared dependencies and imports that escape `src/`. |
 | Documentation | `tests/contract/docs.test.js` | README examples that no longer run. |
+| Performance | `benchmarks/sqlite-bench.mjs` | SQLite regression vs checked-in baseline. |
 
 ```sh
 npm test               # all Node layers
 npm run test:coverage  # with coverage floors (Node 22.8+)
+npm run bench          # SQLite timings
+npm run bench:check    # fail on regression (also used in CI)
+npm run bench:update   # refresh benchmarks/sqlite-baseline.json
 npm run check          # syntax
-npm run api:update     # after an intentional API change
+npm run api:update     # after an intentional public API change
 ```
 
-Coverage floors are set just below the value measured at the split. Raise them as tests are added; they show what is exercised, not that results are correct.
+`sql.js` is optional and used only by the interoperability test that checks
+native-backend export bytes. Install workspace devDependencies to enable it;
+otherwise that test skips.
+
+Reproducible local verification matches CI: same Node major versions (18+ for
+compat backend, 22.5+ for native), `npm test`, and `npm run bench:check`.

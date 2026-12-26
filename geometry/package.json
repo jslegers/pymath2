@@ -2,7 +2,7 @@
   "name": "@pymath/geometry",
   "version": "2.0.0",
   "type": "module",
-  "description": "Native JavaScript GeoPackage and ESRI Shapefile vector I/O for browsers and Node.js.",
+  "description": "Native JavaScript Shapefile and GeoPackage vector I/O for Node.js.",
   "license": "MIT",
   "exports": {
     ".": "./src/index.js",
@@ -32,7 +32,7 @@
     "api:update": "UPDATE_API_SNAPSHOT=1 node --test tests/contract/api.test.js && node scripts/generate-api.mjs"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.5"
   },
   "dependencies": {
     "@pymath/io": "^2.0.0"

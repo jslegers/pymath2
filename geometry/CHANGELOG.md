@@ -3,7 +3,7 @@
 ## Unreleased
 - Replaced the Fiona/Python bridge with JavaScript GeoPackage and Shapefile codecs.
 - Added browser byte-buffer APIs and retained Node filesystem path support.
-- Added `sql.js` as the SQLite/WASM dependency for GeoPackage support; removed the Python bridge.
+- GeoPackage SQLite now uses the shared `@pymath/io` adapter backed by Node.js `node:sqlite`; `sql.js` is no longer a production dependency and is reserved for workspace interoperability tests.
 
 
 ## 2.0.0

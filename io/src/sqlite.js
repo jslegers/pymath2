@@ -1,76 +1,86 @@
 /**
- * SQLite storage backed by sql.js (WebAssembly SQLite).
+ * SQLite storage for @pymath/io.
  *
- * This is intentionally owned by @pymath/io so database storage is available
- * as a general I/O capability, rather than being bundled into geometry.
+ * Prefers Node.js built-in `node:sqlite` (Node >= 22.5) when available.
+ * Falls back to an internally maintained pure-JavaScript compatibility engine
+ * for older Node.js versions and browsers. No external packages or WebAssembly
+ * are required at runtime. `sql.js` is a workspace development dependency used
+ * only by interoperability tests; it is never imported by production code.
+ *
+ * All GeoPackage and other SQLite consumers in the pymath family route through
+ * this module (`openSQLiteDatabase` / `createSQLiteDatabase`).
  */
-let sqlModulePromise;
 
-async function loadSqlModule() {
-  if (!sqlModulePromise) {
-    sqlModulePromise = (async () => {
-      let mod;
-      try {
-        mod = await import('sql.js');
-      } catch (cause) {
-        const error = new Error(
-          'SQLite support in @pymath/io requires its sql.js dependency. ' +
-          'Install workspace dependencies with `npm ci` (or install @pymath/io normally).',
-          { cause },
-        );
-        error.code = 'PYMATH_SQLJS_UNAVAILABLE';
-        throw error;
-      }
+import { openNativeSQLite } from './sqlite/native.js';
+import { openCompatSQLite } from './sqlite/compat.js';
 
-      const initialize = mod.default ?? mod;
-      let entry;
-      try {
-        entry = import.meta.resolve('sql.js');
-      } catch (cause) {
-        const error = new Error(
-          'sql.js loaded, but its WebAssembly runtime location could not be resolved.',
-          { cause },
-        );
-        error.code = 'PYMATH_SQLJS_RUNTIME_UNRESOLVED';
-        throw error;
-      }
+let nativeAvailable = null;
 
-      const isNode = typeof process !== 'undefined' && !!process.versions?.node;
-      return initialize({
-        locateFile(file) {
-          const url = new URL(file, entry);
-          return isNode ? decodeURIComponent(url.pathname) : url.href;
-        },
-      });
-    })().catch(error => {
-      // Permit retry after a transient module/runtime loading failure.
-      sqlModulePromise = undefined;
-      throw error;
-    });
+/**
+ * Detect whether `node:sqlite` can be loaded in this process.
+ * Cached after the first probe.
+ */
+export async function isNativeSQLiteAvailable() {
+  if (nativeAvailable !== null) return nativeAvailable;
+  if (typeof process === 'undefined' || !process.versions?.node) {
+    nativeAvailable = false;
+    return false;
   }
-  return sqlModulePromise;
+  try {
+    await import('node:sqlite');
+    nativeAvailable = true;
+  } catch {
+    nativeAvailable = false;
+  }
+  return nativeAvailable;
 }
 
 /**
- * Open a SQLite database from bytes, or create an empty in-memory database.
+ * Open a SQLite database from bytes, or create an empty database.
  *
- * The returned object is the sql.js Database instance and supports its normal
- * API (`run`, `exec`, `prepare`, `export`, and `close`).
+ * Uses native `node:sqlite` when available; otherwise the internal compatibility
+ * engine. The returned adapter exposes `run`, `exec`, `prepare`, `export`,
+ * `close`, and a `backend` string (`'native'` | `'compat'`).
  *
- * @param {Uint8Array|ArrayBuffer|undefined} [data] Existing SQLite database.
- * @returns {Promise<import('sql.js').Database>}
+ * @param {Uint8Array|ArrayBuffer|undefined} [data] Existing SQLite database
+ *   (native) or PYSQL1 snapshot (compat). Omit to create empty.
+ * @param {{ backend?: 'native'|'compat'|'auto' }} [options]
  */
-export async function openSQLiteDatabase(data) {
-  // Validate caller input before loading the optional WASM dependency so bad
-  // arguments always produce the documented TypeError, even without sql.js.
+export async function openSQLiteDatabase(data, options = {}) {
   if (data !== undefined && !(data instanceof Uint8Array) && !(data instanceof ArrayBuffer)) {
     throw new TypeError('SQLite database input must be a Uint8Array, ArrayBuffer, or undefined');
   }
-  const SQL = await loadSqlModule();
-  return data === undefined ? new SQL.Database() : new SQL.Database(data);
+
+  const preference = options.backend ?? 'auto';
+
+  if (preference === 'compat') {
+    return openCompatSQLite(data);
+  }
+
+  if (preference === 'native') {
+    return openNativeSQLite(data);
+  }
+
+  // auto
+  if (await isNativeSQLiteAvailable()) {
+    try {
+      return await openNativeSQLite(data);
+    } catch (error) {
+      if (data instanceof Uint8Array && data.length >= 7) {
+        const magic = String.fromCharCode(...data.subarray(0, 6));
+        if (magic === 'PYSQL1') return openCompatSQLite(data);
+      }
+      throw error;
+    }
+  }
+
+  return openCompatSQLite(data);
 }
 
-/** Create a new empty in-memory SQLite database. */
-export function createSQLiteDatabase() {
-  return openSQLiteDatabase();
+/**
+ * Create a new empty SQLite database (native when available, else compat).
+ * @param {{ backend?: 'native'|'compat'|'auto' }} [options]
+ */
+export function createSQLiteDatabase(options = {}) {
+  return openSQLiteDatabase(undefined, options);
 }

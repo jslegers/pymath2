@@ -2,7 +2,7 @@
   "name": "@pymath/io",
   "version": "2.0.0",
   "type": "module",
-  "description": "Serialization, file I/O and SQLite storage: JSON, NPY, CSV, Arrow, Parquet and SQLite.",
+  "description": "Serialization, file I/O and SQLite storage: JSON, NPY, CSV, Arrow, Parquet and SQLite (native node:sqlite or internal pure-JS compatibility engine).",
   "license": "MIT",
   "exports": {
     ".": "./src/index.js",
@@ -15,19 +15,22 @@
   },
   "files": [
     "src",
-    "docs"
+    "docs",
+    "benchmarks"
   ],
   "scripts": {
     "test": "node --test tests/unit/*.test.js tests/contract/*.test.js",
     "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.js\" --test-coverage-lines=61 --test-coverage-branches=68 --test-coverage-functions=67 tests/unit/*.test.js tests/contract/*.test.js",
     "check": "node scripts/check-syntax.mjs",
     "docs": "node scripts/generate-api.mjs",
-    "api:update": "UPDATE_API_SNAPSHOT=1 node --test tests/contract/api.test.js && node scripts/generate-api.mjs"
+    "api:update": "UPDATE_API_SNAPSHOT=1 node --test tests/contract/api.test.js && node scripts/generate-api.mjs",
+    "bench": "node benchmarks/sqlite-bench.mjs",
+    "bench:check": "node benchmarks/sqlite-bench.mjs --check",
+    "bench:update": "node benchmarks/sqlite-bench.mjs --update-baseline"
   },
   "dependencies": {
     "@pymath/numpy": "^2.0.0",
-    "@pymath/pandas": "^2.0.0",
-    "sql.js": "^1.13.0"
+    "@pymath/pandas": "^2.0.0"
   },
   "peerDependencies": {
     "apache-arrow": "*",
@@ -42,6 +45,6 @@
     }
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=18"
   }
 }

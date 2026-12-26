@@ -1,8 +1,8 @@
 {
   "name": "@pymath/io",
-  "version": "2.0.0",
+  "version": "2.3.0",
   "type": "module",
-  "description": "Serialization, file I/O and SQLite storage: JSON, NPY, CSV, Arrow helpers, internalized hyparquet Parquet reader, and SQLite (native node:sqlite or pure-JS compat). Zero external runtime dependencies \u2014 all Parquet/SQLite engines ship inside @pymath/io.",
+  "description": "Serialization, file I/O and SQLite storage: JSON, NPY, CSV, Arrow helpers, internalized hyparquet Parquet reader, internalized Squirreling async SQL engine, and SQLite (native node:sqlite or pure-JS compat). Zero external runtime dependencies.",
   "license": "MIT",
   "exports": {
     ".": "./src/index.js",
@@ -14,7 +14,8 @@
     "./sqlite": "./src/sqlite.js",
     "./parquet/hy": "./src/parquet/hy/index.js",
     "./hightable": "./src/hightable.js",
-    "./squirreling": "./src/squirreling.js"
+    "./squirreling": "./src/squirreling.js",
+    "./squirreling/hy": "./src/squirreling/hy/index.js"
   },
   "files": [
     "src",

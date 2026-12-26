@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.3.0
+
+- Internalize [Squirreling](https://github.com/hyparam/squirreling) (MIT) as zero-dep async SQL engine under `src/squirreling/hy/`.
+- `@pymath/io/squirreling` now ships `executeSql`, `collect`, `streamRowBatches`, `parseSql`, `planSql`, and helpers by default — no caller-supplied engine required.
+- `toSquirrelingTables` accepts DataFrames, row arrays, `{ records }`, HighTable-style frames, column maps, and `AsyncDataSource`.
+- New helpers: `querySquirreling`, `streamSquirreling`, `dataSourceFromRecords`, `isAsyncDataSource`.
+- Fully cross-browser (pure JS); API auto-documented via existing snapshot pipeline.
+
+
 ## 2.2.0
 
 - HighTable-compatible data model (`arrayDataFrame`, `sortableDataFrame`, `asyncDataFrame`, `parquetHighTable`, `fetchRows`) inspired by [hightable](https://github.com/hyparam/hightable) (MIT), no React dependency.

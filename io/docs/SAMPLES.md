@@ -85,3 +85,28 @@ import { arrayDataFrame, fetchRows } from '@pymath/io';
 const df = arrayDataFrame(Array.from({ length: 1000 }, (_, i) => ({ i, x: i * 2 })));
 const window = await fetchRows(df, { rowStart: 100, rowEnd: 120 });
 ```
+
+
+## Squirreling async SQL
+
+```js
+import { querySquirreling, executeSquirreling, collectSquirreling } from '@pymath/io/squirreling';
+
+const users = [
+  { id: 1, name: 'Ada', active: true },
+  { id: 2, name: 'Grace', active: false },
+];
+
+const rows = await querySquirreling({
+  tables: { users },
+  query: 'SELECT name FROM users WHERE active = true',
+});
+
+const streaming = executeSquirreling({
+  tables: { users },
+  query: 'SELECT name FROM users ORDER BY name',
+});
+for await (const row of streaming.rows()) {
+  console.log(await row.cells.name());
+}
+```

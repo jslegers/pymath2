@@ -102,6 +102,20 @@ const page = await fetchRows(df, {
 Pass `df` into the React `<HighTable data={df} />` component from the `hightable` package when building a UI.
 
 
+## Squirreling (async SQL)
+
+```js
+import { querySquirreling } from '@pymath/io/squirreling';
+
+const rows = await querySquirreling({
+  tables: { users: [{ id: 1, name: 'Ada' }, { id: 2, name: 'Grace' }] },
+  query: 'SELECT name FROM users WHERE id > 1',
+});
+```
+
+See [docs/SQUIRRELING.md](docs/SQUIRRELING.md). The pure-JS engine is internalized under `src/squirreling/hy/` (MIT).
+
+
 ## Dependencies
 
-`@pymath/io` has **no external runtime npm dependencies**. Parquet support is the internalized hyparquet engine under `src/parquet/hy` (MIT). SQLite uses `node:sqlite` when available, otherwise the pure-JS compat engine. Optional workspace packages (`@pymath/numpy`, `@pymath/pandas`) are used only when present in the monorepo for DataFrame/ndarray interop.
+`@pymath/io` has **no external runtime npm dependencies**. Parquet support is the internalized hyparquet engine under `src/parquet/hy` (MIT). Squirreling SQL is the internalized engine under `src/squirreling/hy` (MIT). SQLite uses `node:sqlite` when available, otherwise the pure-JS compat engine. Optional workspace packages (`@pymath/numpy`, `@pymath/pandas`) are used only when present in the monorepo for DataFrame/ndarray interop.

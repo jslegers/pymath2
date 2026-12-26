@@ -1,44 +1,80 @@
 # Squirreling integration
 
-`@pymath/io/squirreling` provides adapters for using `@pymath/io` tables with
-[Squirreling](https://github.com/hyparam/squirreling), without adding a runtime
-dependency to this package.
+`@pymath/io/squirreling` ships an internalized copy of
+[Squirreling](https://github.com/hyparam/squirreling) (MIT), a pure-JavaScript
+streaming async SQL engine. There is **no external runtime dependency**: the
+engine lives under `src/squirreling/hy/` and works in browsers and Node.
 
-The Squirreling engine itself is not bundled. Import `executeSql` from your
-Squirreling installation or vendored copy, then pass it to the adapter:
+## Quick start
 
 ```js
-import { executeSql } from 'squirreling';
-import { DataFrame } from '@pymath/pandas/dataframe';
-import { executeSquirreling, collectSquirreling } from '@pymath/io/squirreling';
+import {
+  executeSquirreling,
+  collectSquirreling,
+  querySquirreling,
+} from '@pymath/io/squirreling';
 
-const df = new DataFrame([
+const users = [
   { id: 1, name: 'Ada' },
   { id: 2, name: 'Grace' },
-]);
+];
 
-const result = executeSquirreling(executeSql, {
-  tables: { users: df },
+// One-shot: run SQL and materialize rows
+const rows = await querySquirreling({
+  tables: { users },
   query: 'SELECT name FROM users WHERE id > 1',
 });
+// => [{ name: 'Grace' }]
 
-// Keep streaming/lazy behavior:
+// Or keep streaming / lazy cells
+const result = executeSquirreling({
+  tables: { users },
+  query: 'SELECT name FROM users WHERE id > 1',
+});
 for await (const row of result.rows()) {
   console.log(await row.cells.name());
 }
 
-// Or explicitly materialize all results:
 const records = await collectSquirreling(result);
 ```
 
-`toSquirrelingTables()` accepts DataFrames (objects with `toRecords()`), arrays
-of row objects, and `{ records: [...] }` wrappers. `executeSquirreling()`
-passes SQL and optional UDFs through to the engine and returns its
-`QueryResults` unchanged. `collectSquirreling()` awaits each selected cell and
-returns an array of records.
+## Table inputs
 
-This boundary keeps the `io` layer browser/Node portable and free of external
-runtime dependencies. To make the engine available through the package without
-a caller-supplied `executeSql`, its upstream source must be vendored into the
-repository with its license and maintained alongside the existing internal
-engines.
+`toSquirrelingTables()` / `executeSquirreling({ tables })` accept:
+
+| Input | Notes |
+| --- | --- |
+| Array of row objects | `{ id: 1, name: 'Ada' }` |
+| DataFrame (`toRecords()`) | e.g. `@pymath/pandas` |
+| `{ records: [...] }` | Wrapper form |
+| `{ rows }` / `{ data }` | HighTable-style frames |
+| `{ columns, values }` | Column-oriented map |
+| AsyncDataSource | `{ columns, scan() }` for push-down |
+
+```js
+import { dataSourceFromRecords, isAsyncDataSource } from '@pymath/io/squirreling';
+
+const source = dataSourceFromRecords(users);
+// source is a ScannableDataSource (limit/offset applied at scan time)
+```
+
+## Engine APIs
+
+Re-exported from the internalized engine:
+
+- `executeSql`, `collect`, `streamRowBatches`
+- `parseSql`, `planSql`, `tokenizeSql`, `extractTables`
+- `asyncRow`, `cachedDataSource`
+
+Override the engine for tests by passing `executeSql` in options, or the
+legacy two-argument form `executeSquirreling(customExecuteSql, options)`.
+
+## Cross-browser
+
+The vendored engine is pure ES modules with no Node builtins, `Buffer`, or
+`process` usage. The same module works under browsers, workers, and Node 18+.
+
+## License notice
+
+Source under `src/squirreling/hy/` is derived from
+https://github.com/hyparam/squirreling (MIT). See `NOTICE` in that directory.

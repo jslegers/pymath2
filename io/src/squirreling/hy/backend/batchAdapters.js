@@ -1,0 +1,174 @@
+import { readBatchColumn, resolveColumnResults, selectVector, selectedRowCount, valueAt } from './batch.js'
+import { yieldToEventLoop } from '../execute/yield.js'
+
+/**
+ * @import { AsyncBatch, AsyncCells, AsyncRow, RowsToBatchesOptions, SqlPrimitive } from '../types.js'
+ */
+
+const DEFAULT_BATCH_ROWS = 1024
+
+/**
+ * Materializes a legacy row stream into aligned batches. This is a source or
+ * public compatibility boundary, not an operator implementation strategy.
+ *
+ * @param {AsyncIterable<AsyncRow>} rows
+ * @param {string[]} columnNames
+ * @param {RowsToBatchesOptions} [options]
+ * @yields {AsyncBatch}
+ */
+export async function* rowsToBatches(rows, columnNames, options) {
+  const batchRows = options?.batchRows ?? DEFAULT_BATCH_ROWS
+  if (!Number.isInteger(batchRows) || batchRows <= 0) {
+    throw new RangeError(`batchRows must be a positive integer, got ${batchRows}`)
+  }
+  /** @type {AsyncRow[]} */
+  let bufferedRows = []
+
+  for await (const row of rows) {
+    options?.signal?.throwIfAborted()
+    bufferedRows.push(row)
+    if (bufferedRows.length === batchRows) {
+      yield await materializeRows(bufferedRows, columnNames)
+      bufferedRows = []
+    }
+  }
+
+  if (bufferedRows.length > 0) yield await materializeRows(bufferedRows, columnNames)
+  options?.signal?.throwIfAborted()
+}
+
+/**
+ * Exposes batches through the legacy lazy-cell row interface. Column reads
+ * remain lazy and are memoized once per batch/selection by `readBatchColumn`.
+ *
+ * @param {AsyncIterable<AsyncBatch>} batches
+ * @param {string[]} columns
+ * @param {AbortSignal} [signal]
+ * @yields {AsyncRow}
+ */
+export async function* batchesToRows(batches, columns, signal) {
+  for await (const batch of batches) {
+    const loadedVectors = batch.columns.map(function loadedVector(column) {
+      if ('read' in column) return undefined
+      return selectVector(column, batch.selection)
+    })
+    const rowCount = selectedRowCount(batch.selection)
+    for (let rowIndex = 0; rowIndex < rowCount; rowIndex++) {
+      signal?.throwIfAborted()
+      /** @type {AsyncCells} */
+      const cells = {}
+      for (let columnIndex = 0; columnIndex < columns.length; columnIndex++) {
+        const currentColumn = columnIndex
+        const currentRow = rowIndex
+        const loadedVector = loadedVectors[columnIndex]
+        if (loadedVector) {
+          const value = valueAt(loadedVector, currentRow)
+          cells[columns[columnIndex]] = function readLoadedCell() {
+            return Promise.resolve(value)
+          }
+        } else {
+          cells[columns[columnIndex]] = async function readCell() {
+            const vector = await readBatchColumn({ batch, columnIndex: currentColumn, signal })
+            return valueAt(vector, currentRow)
+          }
+        }
+      }
+      yield { columns, cells }
+    }
+  }
+  signal?.throwIfAborted()
+}
+
+/**
+ * Collects batches directly into the existing object-row result shape without
+ * constructing compatibility `AsyncRow` values.
+ *
+ * @param {AsyncIterable<AsyncBatch>} batches
+ * @param {string[]} names
+ * @param {AbortSignal} [signal]
+ * @returns {Promise<Record<string, SqlPrimitive>[]>}
+ */
+export async function collectBatches(batches, names, signal) {
+  /** @type {Record<string, SqlPrimitive>[]} */
+  const rows = []
+  for await (const batch of batches) {
+    const vectors = await resolveColumnResults(batch.columns, function readColumn(_column, columnIndex) {
+      return readBatchColumn({ batch, columnIndex, signal })
+    })
+    const rowCount = selectedRowCount(batch.selection)
+    for (let rowIndex = 0; rowIndex < rowCount; rowIndex++) {
+      if (signal && rowIndex % 4000 === 0) {
+        if (rowIndex > 0) await yieldToEventLoop()
+        signal.throwIfAborted()
+      }
+      /** @type {Record<string, SqlPrimitive>} */
+      const row = {}
+      for (let columnIndex = 0; columnIndex < names.length; columnIndex++) {
+        row[names[columnIndex]] = valueAt(vectors[columnIndex], rowIndex)
+      }
+      rows.push(row)
+    }
+  }
+  signal?.throwIfAborted()
+  return rows
+}
+
+/**
+ * @param {AsyncRow} row
+ * @param {string} name
+ * @returns {Promise<SqlPrimitive>}
+ */
+async function readRowCell(row, name) {
+  if (row.resolved && Object.prototype.hasOwnProperty.call(row.resolved, name)) {
+    return row.resolved[name]
+  }
+  const cell = row.cells[name]
+  if (!cell) throw new Error(`Row does not contain column "${name}"`)
+  return await cell()
+}
+
+/**
+ * @param {AsyncRow[]} rows
+ * @param {string[]} columnNames
+ * @returns {Promise<AsyncBatch>}
+ */
+async function materializeRows(rows, columnNames) {
+  const values = makeValueBuffers(columnNames.length)
+  /** @type {Promise<void>[]} */
+  const pendingReads = []
+  for (let rowIndex = 0; rowIndex < rows.length; rowIndex++) {
+    for (let columnIndex = 0; columnIndex < columnNames.length; columnIndex++) {
+      const name = columnNames[columnIndex]
+      pendingReads.push(readRowCell(rows[rowIndex], name).then(function storeValue(value) {
+        values[columnIndex][rowIndex] = value
+      }))
+    }
+  }
+  await Promise.all(pendingReads)
+  return loadedBatch(values, rows.length)
+}
+
+/**
+ * @param {number} count
+ * @returns {SqlPrimitive[][]}
+ */
+function makeValueBuffers(count) {
+  /** @type {SqlPrimitive[][]} */
+  const values = []
+  for (let i = 0; i < count; i++) values.push([])
+  return values
+}
+
+/**
+ * @param {SqlPrimitive[][]} values
+ * @param {number} rowCount
+ * @returns {AsyncBatch}
+ */
+function loadedBatch(values, rowCount) {
+  return {
+    selection: { type: 'all', length: rowCount },
+    columns: values.map(function loadedColumn(columnValues) {
+      return { type: 'values', values: columnValues, length: rowCount }
+    }),
+  }
+}

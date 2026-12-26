@@ -345,10 +345,8 @@ function execOne(state, sql, params = []) {
       });
     }
     const values = [];
-    let paramIdx = 0;
     for (const row of table.rows) {
-      const { ok, next } = matchWhere(row, table.columns, sel.where, params, paramIdx);
-      paramIdx = next;
+      const { ok } = matchWhere(row, table.columns, sel.where, params, 0);
       if (!ok) continue;
       values.push(colIndices.map(i => row[i]));
     }

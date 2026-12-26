@@ -2,7 +2,7 @@
 
 | Layer | Location | What it protects |
 | --- | --- | --- |
-| Behaviour | `tests/unit/` | Numerical and API behaviour, including both SQLite backends. |
+| Behaviour | `tests/unit/` | Numerical and API behaviour, including both SQLite backends (`sqlite.test.js`, `sqlite-coverage.test.js`). |
 | Export contract | `tests/contract/api.test.js` | Accidental additions or removals, and a stale API reference. |
 | Boundaries | `tests/contract/boundaries.test.js` | Undeclared dependencies and imports that escape `src/`. |
 | Documentation | `tests/contract/docs.test.js` | README examples that no longer run. |

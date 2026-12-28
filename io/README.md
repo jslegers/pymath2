@@ -171,3 +171,20 @@ assert.equal(strFromU8(unzipSync(archive)['data/a.txt']), 'A');
 
 The `save*File` writers in `@pymath/io/node` take the same `compression` and `level` options.
 
+## NumPy .npz
+
+`loadNPZ`/`saveNPZ` (and `loadNPZFile`/`saveNPZFile` in `@pymath/io/node`) read and write several arrays
+in one file, compatible with `numpy.load`, `numpy.savez` and, with `compressed: true`, `savez_compressed`.
+
+```js
+import assert from 'node:assert/strict';
+import { saveNPZ, loadNPZ } from '@pymath/io/files';
+
+const bytes = saveNPZ({ x: [[1, 2], [3, 4]], y: [0.5] }, { compressed: true });
+const { x, y } = await loadNPZ(bytes);
+assert.deepEqual(x.toArray(), [[1, 2], [3, 4]]);
+assert.deepEqual(y.toArray(), [0.5]);
+```
+
+The dtypes are those of `loadNPY`: 64-bit integers, strings and object arrays are not supported.
+

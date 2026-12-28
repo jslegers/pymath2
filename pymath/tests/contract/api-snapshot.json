@@ -969,9 +969,11 @@
   "decodeArrayJSON",
   "decodeDataFrameJSON",
   "decodeNPY",
+  "decodeNPZ",
   "encodeArrayJSON",
   "encodeDataFrameJSON",
   "encodeNPY",
+  "encodeNPZ",
   "fromArrowInterchange",
   "toArrowInterchange"
  ],
@@ -1268,12 +1270,14 @@
   "loadDataFrameJSON",
   "loadJSON",
   "loadNPY",
+  "loadNPZ",
   "readBytes",
   "readText",
   "saveArrayJSON",
   "saveCSV",
   "saveDataFrameJSON",
-  "saveNPY"
+  "saveNPY",
+  "saveNPZ"
  ],
  "pymath/node/io": [
   "loadArrayJSONFile",
@@ -1281,6 +1285,7 @@
   "loadDataFrameJSONFile",
   "loadJSONFile",
   "loadNPYFile",
+  "loadNPZFile",
   "readBytesFile",
   "readTextFile",
   "saveArrayJSONFile",
@@ -1288,6 +1293,7 @@
   "saveDataFrameJSONFile",
   "saveJSONFile",
   "saveNPYFile",
+  "saveNPZFile",
   "writeBytesFile",
   "writeTextFile"
  ],

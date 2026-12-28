@@ -12,8 +12,7 @@ import {
   encodeArrayJSON,
   decodeArrayJSON,
   encodeDataFrameJSON,
-  decodeDataFrameJSON,
-} from "./serialization.js";
+  decodeDataFrameJSON, decodeNPZ, encodeNPZ } from "./serialization.js";
 import { compress, decompress, detectCompression } from "./compression.js";
 
 /**
@@ -98,6 +97,16 @@ export function saveNPY(arr, { filename = null, ...compressing } = {}) {
   return emit(encodeNPY(asarray(arr)), filename, "application/octet-stream", compressing);
 }
 
+/** Python np.load() for .npz: every array in the archive, keyed by name. */
+export async function loadNPZ(source, { compression = "auto", outputLength } = {}) {
+  return decodeNPZ(await readBytes(source, { compression, outputLength }));
+}
+
+/** Python np.savez(); pass `compressed: true` for np.savez_compressed(). */
+export function saveNPZ(arrays, { filename = null, compressed, level, ...compressing } = {}) {
+  return emit(encodeNPZ(arrays, { compressed, level }), filename, "application/zip", compressing);
+}
+
 /** Python pandas.read_csv()-style reader from string, File/Blob, or bytes. */
 export async function loadCSV(source, { compression, outputLength, ...options } = {}) {
   const text = await readText(source, { compression, outputLength });
@@ -134,6 +143,8 @@ export const files = Object.freeze({
   dumpJSON,
   loadNPY,
   saveNPY,
+  loadNPZ,
+  saveNPZ,
   loadCSV,
   saveCSV,
   loadArrayJSON,

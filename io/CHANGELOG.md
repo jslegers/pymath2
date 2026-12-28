@@ -7,6 +7,7 @@
 - `compress` writes Gzip, Zlib and DEFLATE; `decompress` also reads Zlib and DEFLATE.
 - New `@pymath/io/fflate`: the complete fflate 0.8.4 API (ZIP, streaming, async).
 - File savers and Node writers take `compression` and `level` options.
+- NumPy `.npz` archives: `loadNPZ`, `saveNPZ`, `loadNPZFile`, `saveNPZFile`.
 - File loaders take a `compression` option; text and NPY loaders detect Gzip and Zstandard.
 
 ## 2.3.0

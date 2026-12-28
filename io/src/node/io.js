@@ -10,8 +10,7 @@ import {
   encodeArrayJSON,
   decodeArrayJSON,
   encodeDataFrameJSON,
-  decodeDataFrameJSON,
-} from "../serialization.js";
+  decodeDataFrameJSON, decodeNPZ, encodeNPZ } from "../serialization.js";
 import { compress, decompress, detectCompression } from "../compression.js";
 
 async function ensureParent(filePath) {
@@ -57,6 +56,14 @@ export async function loadNPYFile(filePath, { compression = "auto", outputLength
 
 export async function saveNPYFile(filePath, arr, options) {
   await writeBytesFile(filePath, encodeNPY(asarray(arr)), options);
+}
+
+export async function loadNPZFile(filePath, { compression = "auto", outputLength } = {}) {
+  return decodeNPZ(await readBytesFile(filePath, { compression, outputLength }));
+}
+
+export async function saveNPZFile(filePath, arrays, { compressed, level, ...compressing } = {}) {
+  await writeBytesFile(filePath, encodeNPZ(arrays, { compressed, level }), compressing);
 }
 
 export async function loadCSVFile(filePath, { compression, outputLength, ...options } = {}) {
